@@ -1,0 +1,57 @@
+name: نشر الموقع
+# يُنشر مجلد site/ إلى السيرفر تلقائيًا بعد دمج أي تعديل في main.
+# لا يحذف شيئًا من السيرفر (بدون --delete)، فالنسخ الاحتياطية وخدمة البلاغات تبقى كما هي.
+on:
+  push:
+    branches: [main]
+    paths: ['site/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: فحص قبل النشر
+        run: python3 scripts/check.py
+      - name: التأكد من إعداد مفاتيح النشر
+        id: cfg
+        env:
+          KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+        run: |
+          if [ -z "$KEY" ]; then
+            echo "::warning::النشر التلقائي غير مفعّل بعد (لا يوجد DEPLOY_SSH_KEY). راجعي docs/DEPLOY.md"
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: رفع الملفات إلى السيرفر
+        if: steps.cfg.outputs.ready == 'true'
+        env:
+          KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          HOST: ${{ secrets.DEPLOY_HOST }}
+          KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER || 'root' }}
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$KEY" > ~/.ssh/deploy && chmod 600 ~/.ssh/deploy
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          # المفتاح على السيرفر مقيّد بـ rrsync على مجلد الموقع فقط، فالمسار هنا نسبي لذلك المجلد
+          rsync -rltvz --checksum --no-perms --chmod=D755,F644 \
+            -e "ssh -i ~/.ssh/deploy -o StrictHostKeyChecking=yes -o IdentitiesOnly=yes" \
+            site/ "$DEPLOY_USER@$HOST:./"
+          rm -f ~/.ssh/deploy
+      - name: التحقق من الموقع
+        if: steps.cfg.outputs.ready == 'true'
+        run: |
+          code=$(curl -s -o /dev/null -w '%{http_code}' https://sahalat.education/)
+          echo "sahalat.education → $code"
+          [ "$code" = 200 ]

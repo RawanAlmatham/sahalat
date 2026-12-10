@@ -1,0 +1,20 @@
+[Unit]
+Description=Sahalat problem reports receiver
+After=network.target
+
+[Service]
+ExecStart=/usr/bin/python3 /opt/sahalat-reports/sahalat-reports.py
+Environment=PORT=8790
+DynamicUser=yes
+StateDirectory=sahalat-reports
+LoadCredential=key:/etc/sahalat-reports.key
+Environment=KEYFILE=%d/key
+Restart=always
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+MemoryMax=100M
+
+[Install]
+WantedBy=multi-user.target

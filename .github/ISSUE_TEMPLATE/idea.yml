@@ -1,0 +1,9 @@
+name: اقتراح أو درس جديد
+description: فكرة لتحسين المنصة أو درس ناقص
+labels: ["اقتراح"]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: وش اقتراحك؟
+    validations: {required: true}

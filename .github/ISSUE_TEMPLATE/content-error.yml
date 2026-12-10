@@ -1,0 +1,15 @@
+name: خطأ في درس أو سؤال
+description: إجابة خاطئة، شرح غير واضح، أو خطأ إملائي
+labels: ["محتوى"]
+body:
+  - type: input
+    id: where
+    attributes:
+      label: وين الخطأ؟
+      description: المادة، الصف، واسم الدرس (أو رابط الصفحة)
+    validations: {required: true}
+  - type: textarea
+    id: what
+    attributes:
+      label: وش الخطأ، ووش الصحيح؟
+    validations: {required: true}

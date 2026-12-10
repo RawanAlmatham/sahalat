@@ -1,0 +1,10 @@
+.DS_Store
+*.bak
+*.bak-*
+*.zip
+node_modules/
+__pycache__/
+.env
+*.key
+*.pem
+id_*
