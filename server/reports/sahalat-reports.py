@@ -19,7 +19,8 @@ DAILY_CAP = 500                   # حد أعلى للبلاغات يوميًا 
 lock = threading.Lock()
 hits = {}
 day = {'d': '', 'n': 0}
-KINDS = {'answer': 'إجابة خاطئة', 'text': 'خطأ في الشرح أو الإملاء', 'bug': 'شيء لا يعمل', 'idea': 'اقتراح', 'other': 'أخرى'}
+KINDS = {'answer': 'إجابة خاطئة', 'text': 'خطأ في الشرح أو الإملاء', 'bug': 'شيء لا يعمل', 'idea': 'اقتراح', 'other': 'أخرى', 'feedback': 'ملاحظة'}
+ROLES = {'student': 'طالب أو طالبة', 'parent': 'ولي أمر', 'teacher': 'معلم أو معلمة', 'other': 'غير ذلك'}
 
 def key():
     try:
@@ -86,7 +87,8 @@ class H(BaseHTTPRequestHandler):
             if len(hits) > 5000: hits.clear()
             rec = {'id': uuid.uuid4().hex[:10], 'at': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()),
                    'kind': clip(d.get('kind'), 20) if d.get('kind') in KINDS else 'other',
-                   'desc': clip(d.get('desc'), 2000), 'contact': clip(d.get('contact'), 200), 'ctx': clean_ctx(d.get('ctx'))}
+                   'desc': clip(d.get('desc'), 2000), 'rating': int(d['rating']) if isinstance(d.get('rating'), int) and 1 <= d['rating'] <= 5 else 0,
+                   'role': d.get('role') if d.get('role') in ROLES else '', 'contact': clip(d.get('contact'), 200), 'ctx': clean_ctx(d.get('ctx'))}
             os.makedirs(DIR, exist_ok=True)
             with open(DB, 'a', encoding='utf-8') as f: f.write(json.dumps(rec, ensure_ascii=False) + '\n')
         self.send(200, '{"ok":true}')
@@ -122,6 +124,7 @@ class H(BaseHTTPRequestHandler):
 def page(recs, done, k):
     e = html.escape
     open_n = sum(1 for r in recs if r['id'] not in done)
+    fb_n = sum(1 for r in recs if r.get('kind') == 'feedback')
     cards = []
     for r in recs:
         c = r.get('ctx', {})
@@ -130,11 +133,15 @@ def page(recs, done, k):
         if c.get('question'):
             opts = ''.join(f'<li{" class=ok" if o == c.get("correct") else ""}{" class=ch" if o == c.get("chosen") and o != c.get("correct") else ""}>{e(o)}</li>' for o in c.get('options', []))
             q = f'<div class=q><b>السؤال:</b> {e(c["question"])}<ul>{opts}</ul></div>'
-        cards.append(f'''<article class="{'done' if r['id'] in done else ''}" data-id="{e(r['id'])}">
-<header><span class=k>{e(KINDS.get(r.get('kind'), 'أخرى'))}</span><time>{e(r.get('at', '').replace('T', ' ').replace('Z', ' UTC'))}</time>
+        fbk = r.get('kind') == 'feedback'
+        extra = ''
+        if r.get('rating'): extra += f'<span class=st>{"★" * r["rating"]}{"☆" * (5 - r["rating"])}</span>'
+        if r.get('role'): extra += f'<span class=role>{e(ROLES.get(r["role"], ""))}</span>'
+        cards.append(f'''<article class="{'done' if r['id'] in done else ''} {'fb' if fbk else 'rp'}" data-id="{e(r['id'])}">
+<header><span class=k>{e(KINDS.get(r.get('kind'), 'أخرى'))}</span>{extra}<time>{e(r.get('at', '').replace('T', ' ').replace('Z', ' UTC'))}</time>
 <label><input type=checkbox {'checked' if r['id'] in done else ''}> تم</label></header>
 <p class=d>{e(r.get('desc', '')) or '<i>بدون وصف</i>'}</p>
-<p class=w>{e(c.get('where', ''))} · <b>{e(c.get('page', ''))}</b> {f'· <a href="{e(link)}" target=_blank rel=noopener>افتح الصفحة</a>' if link else ''}</p>{q}
+{'' if fbk and c.get('hash', '#home') in ('#home', '') else f'''<p class=w>{e(c.get('where', ''))} · <b>{e(c.get('page', ''))}</b> {f'· <a href="{e(link)}" target=_blank rel=noopener>افتح الصفحة</a>' if link else ''}</p>'''}{q}
 {f'<p class=c>للتواصل: {e(r["contact"])}</p>' if r.get('contact') else ''}<p class=ua>{e(c.get('ua', ''))} · {c.get('w', '')}×{c.get('h', '')}</p></article>''')
     return f'''<!doctype html><html lang=ar dir=rtl><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name=robots content=noindex><title>بلاغات سهالات</title>
 <style>body{{font-family:-apple-system,"SF Arabic","IBM Plex Sans Arabic",sans-serif;background:#eceff0;color:#2a3235;margin:0;padding:20px;line-height:1.7}}
@@ -143,9 +150,9 @@ article{{background:#f7f8f8;border-radius:16px;padding:14px 16px;margin:0 0 12px
 header{{display:flex;gap:10px;align-items:center;flex-wrap:wrap}}.k{{background:#7569ad;color:#fff;border-radius:99px;padding:2px 10px;font-size:13px}}time{{color:#7c878c;font-size:13px}}
 header label{{margin-inline-start:auto;font-size:14px}}.d{{font-size:17px;margin:8px 0;white-space:pre-wrap}}.w{{color:#5f6b70;font-size:14px;margin:4px 0}}a{{color:#7569ad}}
 .q{{background:#eceff0;border-radius:10px;padding:8px 12px;font-size:14px}}.q ul{{margin:4px 0;padding-inline-start:20px}}.q li.ok{{color:#2f7a5b;font-weight:600}}.q li.ok::after{{content:" ✓ المعتمدة"}}.q li.ch{{color:#b3473f}}.q li.ch::after{{content:" ← اختيار الطالب"}}
-.c{{font-size:14px}}.ua{{color:#9aa3a7;font-size:11.5px;margin:6px 0 0;direction:ltr;text-align:left}}</style>
-<main><h1>بلاغات سهالات</h1><p class=sub>{len(recs)} بلاغ · {open_n} مفتوح</p>{''.join(cards) or '<p>لا توجد بلاغات بعد.</p>'}</main>
-<script>const K={json.dumps(k)};document.querySelectorAll('article input').forEach(c=>c.onchange=()=>{{const a=c.closest('article');a.classList.toggle('done',c.checked);
+.c{{font-size:14px}}article.fb .k{{background:#3a8a72}}.st{{color:#e0a526;letter-spacing:1px}}.role{{font-size:13px;color:#5f6b70;background:#eceff0;border-radius:99px;padding:1px 9px}}.tabs{{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}}.tabs button{{font:inherit;font-size:14px;border:0;border-radius:99px;padding:5px 14px;background:#dfe4e6;cursor:pointer}}.tabs button.on{{background:#7569ad;color:#fff}}.ua{{color:#9aa3a7;font-size:11.5px;margin:6px 0 0;direction:ltr;text-align:left}}</style>
+<main><h1>بلاغات سهالات</h1><p class=sub>{len(recs) - fb_n} بلاغ · {fb_n} ملاحظة · {open_n} مفتوح</p><nav class=tabs><button data-f=all class=on>الكل</button><button data-f=rp>البلاغات</button><button data-f=fb>الملاحظات</button><button data-f=open>المفتوح فقط</button></nav>{''.join(cards) or '<p>لا توجد بلاغات بعد.</p>'}</main>
+<script>const K={json.dumps(k)};document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));const f=b.dataset.f;document.querySelectorAll('article').forEach(a=>a.hidden=!(f==='all'||a.classList.contains(f)||(f==='open'&&!a.classList.contains('done'))));}});document.querySelectorAll('article input').forEach(c=>c.onchange=()=>{{const a=c.closest('article');a.classList.toggle('done',c.checked);
 fetch('/api/reports/done',{{method:'POST',headers:{{'Content-Type':'application/json'}},body:JSON.stringify({{key:K,id:a.dataset.id,done:c.checked}})}});}});</script></html>'''
 
 if __name__ == '__main__':
