@@ -19,6 +19,8 @@ for js in sorted(SITE.rglob('*.js')):
 
 # 2) السكربتات المضمّنة داخل صفحات HTML + الملفات المطلوبة
 for html in sorted(SITE.rglob('*.html')):
+    if (SITE / 's') in html.parents:  # صفحات المشاركة مولّدة آليًا (scripts/build-share-pages.js)
+        continue
     s = html.read_text(encoding='utf-8')
     for i, m in enumerate(re.finditer(r'<script(?![^>]*\bsrc=)(?![^>]*type="(?:application/ld\+json|text/template)")[^>]*>(.*?)</script>', s, re.S)):
         with tempfile.NamedTemporaryFile('w', suffix='.js', delete=False, encoding='utf-8') as f:
@@ -26,9 +28,10 @@ for html in sorted(SITE.rglob('*.html')):
         node_check(f.name, f'{html.relative_to(ROOT)} (سكربت مضمّن رقم {i+1})')
         os.unlink(f.name)
     for ref in re.findall(r'\b(?:src|href)="([^"#?:]+)(?:\?[^"]*)?"', s):
-        if '$' in ref or ref.startswith(('//', 'data')) or ref.endswith('/') and (html.parent / ref).is_dir():
+        if '$' in ref or ref.startswith(('//', 'data')) or ref.endswith('/') and ((SITE / ref.lstrip('/')) if ref.startswith('/') else (html.parent / ref)).is_dir():
             continue
-        if not (html.parent / ref).exists():
+        target = SITE / ref.lstrip('/') if ref.startswith('/') else html.parent / ref
+        if not target.exists():
             errors.append(f'{html.relative_to(ROOT)} يطلب ملفًا غير موجود: {ref}')
 
 # 3) أسرار

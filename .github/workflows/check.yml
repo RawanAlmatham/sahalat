@@ -14,3 +14,12 @@ jobs:
         with:
           node-version: 22
       - run: python3 scripts/check.py
+      - name: صفحات المشاركة محدّثة (site/s)
+        run: |
+          npm install --no-save --no-package-lock playwright@1
+          npx playwright install --with-deps chromium
+          node scripts/build-share-pages.js
+          if [ -n "$(git status --porcelain site/s)" ]; then
+            echo "::error::صفحات المشاركة غير محدّثة. شغّل: node scripts/build-share-pages.js ثم أضف مجلد site/s إلى التعديل."
+            git status --short site/s | head -20; exit 1
+          fi
