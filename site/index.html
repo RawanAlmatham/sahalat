@@ -114,6 +114,18 @@ a.chip{text-decoration:none}a.chip:hover{background:color-mix(in srgb,var(--acce
 .navsub{display:flex;flex-wrap:wrap;gap:6px;padding:8px 4px 4px}.navsub a{font-size:13px;font-weight:600;padding:5px 12px;border-radius:var(--r-pill);background:var(--fill);color:var(--text-2);text-decoration:none}.navsub a.on{background:var(--accent-tint);color:var(--accent-link)}
 .chem{direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
 /* ===== subjects: big icon cards (home) + per-subject landing ===== */
+/* subject page: straight to grades */
+.lp.sx-direct{gap:clamp(18px,3vw,28px)}
+.sx-head{display:flex;flex-direction:column;gap:14px}
+.sx-head .sx-id{gap:16px;color:var(--text)}
+.sx-head .sx-id .sj-ic{width:clamp(56px,7vw,72px)}
+.sx-head h2{margin:0;font-size:clamp(28px,4.4vw,40px);font-weight:700;letter-spacing:-0.03em;line-height:1.15;color:var(--text)}
+.sx-head small{display:block;font-size:14.5px;font-weight:600;color:var(--sc);margin-top:2px}
+.sx-direct .lp-stage{justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-22px;padding-inline:22px}
+.sx-direct .lp-stage::-webkit-scrollbar{display:none}
+.sx-direct .lp-stage a{white-space:nowrap;flex:none}
+.sx-direct #grades .grades .gpanel{opacity:1;transform:none}
+
 /* subjects first: cards visible on entry, no scroll needed (phone too) */
 .lp-top.lp-top2{padding-top:clamp(4px,2vw,18px);max-width:none}
 .lp-top2 .subjs{margin-top:clamp(18px,3vw,30px);text-align:start}
@@ -877,34 +889,14 @@ function home(){
   lpWire();
 }
 function subjectView(k){
-  setSubj(k); const S=SUBJ.find(x=>x.k===k), X=SJX[k], t=subjStat(k), mw=k==='math';
-  const gs=GRADES.filter(G=>G.sj===k&&ready(G.id)&&!G.id.startsWith('k')), cg=curGrade&&gs.find(G=>G.id===curGrade), sample=lsOf((cg||gs[0]||{}).id||'')[0];
-  const avail=t.n?(mw?'من الأول الابتدائي إلى الثالث الثانوي، مع مقياس موهبة ومسابقة كاوست.':(t.rg.length>=12?'من الأول الابتدائي إلى الثالث الثانوي.':'متاح الآن: '+t.rg.map(B=>B[1]).join('، ')+'، وبقية الصفوف تُضاف تباعًا بإذن الله.')):'نكتب الدروس الآن على ترتيب كتب وزارة التعليم، وتُضاف هنا قريبًا بإذن الله.';
-  main.innerHTML=`<div class="lp sx sxp" style="${sxStyle(k)}">
-   <a class="sx-back" href="#home">→ كل المواد</a>
-   <section class="lp-hero sx-hero">
-    <div>
-     <div class="sx-id rv"><span class="sj-ic" aria-hidden="true">${SJI[k]}</span><span>${S.n}</span></div>
-     <h2 class="rv d1">${X.h}</h2>
-     <p class="lead rv d2">${X.lead}</p>
-     <div class="lp-cta rv d3">${t.n?`<a class="btn primary" href="#grades" data-jump="grades">اختيار الصف</a>${sample?`<a class="btn" href="#${sample.id}">تجربة درس الآن</a>`:''}`:`<span class="btn primary" aria-disabled="true">قريبًا بإذن الله</span>`}</div>
-     <p class="lp-trust rv d4">${avail}</p>
-    </div>
-    <div class="lp-art" aria-hidden="true">${mockHTML(X.mock)}</div>
+  setSubj(k); const S=SUBJ.find(x=>x.k===k), t=subjStat(k), mw=k==='math';
+  const meta=t.n?nDars(t.n)+' · '+(t.rg.length===1?t.rg[0][1]:nSaff(t.rg.length)):'قريبًا بإذن الله';
+  main.innerHTML=`<div class="lp sx sxp sx-direct" style="${sxStyle(k)}">
+   <section class="sx-head">
+    <a class="sx-back" href="#home">→ كل المواد</a>
+    <div class="sx-id"><span class="sj-ic" aria-hidden="true">${SJI[k]}</span><span><h2>${S.n}</h2><small>${meta}</small></span></div>
    </section>
-   ${t.n?`<section class="lp-stats rv">
-    <div><b data-n="${t.n}">${D(t.n)}</b><span>درسًا جاهزًا</span></div>
-    <div><b data-n="${t.ch}">${D(t.ch)}</b><span>${t.ch>=3&&t.ch<=10?(k==='en'?'وحدات':'فصول'):(k==='en'?'وحدة':'فصلًا')} مع اختباراتها</span></div>
-    <div><b data-n="${t.rg.length}">${D(t.rg.length)}</b><span>${t.rg.length===1?'صف دراسي':t.rg.length===2?'صفّان دراسيان':t.rg.length<=10?'صفوف دراسية':'صفًا دراسيًا'}</span></div>
-   </section>`:''}
-   <section>
-    <div class="lp-head rv"><span class="eyebrow">ماذا في ${S.n}؟</span><h3>${X.fh}</h3></div>
-    <div class="sx-feat">${X.feat.map(([ic,h,p],i)=>`<div class="lp-card rv d${i}"><div class="ic">${IC[ic]}</div><h4>${h}</h4><p>${p}</p></div>`).join('')}</div>
-   </section>
-   <section id="grades" style="scroll-margin-top:80px">
-    <div class="lp-head rv"><span class="eyebrow">اختيار الصف</span><h3>دروس ${S.n}</h3></div>
-    <div id="gbox">${gradesHTML()}</div>
-   </section>
+   <section id="grades" style="scroll-margin-top:80px"><div id="gbox">${gradesHTML()}</div></section>
    <section>
     <div class="lp-head rv"><span class="eyebrow">مواد أخرى في سهالات</span></div>
     <div class="subjs mini">${SUBJ.filter(x=>x.k!==k).map((x,i)=>sjCard(x,i,1)).join('')}</div>
