@@ -947,6 +947,12 @@ function lesson(l){
   document.getElementById('newvid').onclick=()=>{ curSteps=lessonSteps(l,l.gen()); pl.load(curSteps,true); };
   practice(l,document.getElementById('practice'),pl);
 }
+/* no repeated questions: a question = its text + its correct answer */
+const qKey=q=>(q.q+'¦'+q.opts[q.ans]).replace(/\s+/g,' ');
+function genNew(l,seen,tries=40){ for(let t=0;t<tries;t++){ let q; try{ q=l.gen(); }catch(e){ continue; } if(q&&!seen.has(qKey(q))) return q; } return null; }
+function qSet(ls,n){ const seen=new Set(), qs=[], dead=new Set(); let i=0;
+  while(qs.length<n&&dead.size<ls.length){ const l=ls[i++%ls.length]; if(dead.has(l)) continue; const q=genNew(l,seen); if(!q){ dead.add(l); continue; } seen.add(qKey(q)); qs.push({l,q}); }
+  return shuffle(qs); }
 function renderQ(box,q,onAnswer){
   box.querySelector('.qa').innerHTML=`<div class="q">${D(autoMath(q.q))}</div><div class="opts">${q.opts.map((o,k)=>`<button type="button" data-k="${k}">${D(o)}</button>`).join('')}</div><div class="fbx"></div>`;
   box.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{ const k=+b.dataset.k, ok=k===q.ans;
@@ -959,7 +965,7 @@ function practice(l,box,pl){
   const s=st(l.id);
   box.innerHTML=`<h3>تدريب <span class="chip" id="mt"></span></h3><div class="qa"></div><div class="row"><button type="button" class="primary" id="nq">سؤال جديد</button><button type="button" id="anim" hidden>الحل متحركًا</button></div>`;
   const meter=()=>{ box.querySelector('#mt').innerHTML=mastered(l.id)?'✓ تم إتقان هذا الدرس':D(`${Math.min(s.c,GOAL)} / ${GOAL} إجابات صحيحة`); };
-  const ask=()=>{ q=l.gen(); box.querySelector('#anim').hidden=true; renderQ(box,q,ok=>{
+  const recent=[]; const ask=()=>{ q=genNew(l,new Set(recent))||genNew(l,new Set(recent.slice(-1)))||l.gen(); recent.push(qKey(q)); if(recent.length>12) recent.shift(); box.querySelector('#anim').hidden=true; renderQ(box,q,ok=>{
      s.t++; if(ok){s.c++;s.s++;}else{s.s=0;} saveProg(); meter(); buildNav(l.id);
      const praise=pick(['أحسنت!','ممتاز!','إجابة صحيحة!','رائع، إلى الأمام!']);
      box.querySelector('.fbx').innerHTML=`<div class="fb ${ok?'ok':'no'}"><h4>${ok?praise:'ليست الإجابة الصحيحة، لا بأس. هذا هو الحل:'}</h4><ol>${q.why.filter(Boolean).map(w=>`<li>${D(autoMath(w))}</li>`).join('')}</ol></div>`;
@@ -969,15 +975,15 @@ function practice(l,box,pl){
   meter(); ask();
 }
 function test(g,chn){
-  const c=CH.find(x=>x.g===g&&x.n===chn), ls=lsOf(g,chn); const qs=[]; for(let i=0;i<10;i++){ const l=ls[i%ls.length]; qs.push({l,q:l.gen()}); } shuffle(qs);
+  const c=CH.find(x=>x.g===g&&x.n===chn), ls=lsOf(g,chn); const qs=qSet(ls,10), N=qs.length;
   let i=0, score=0; const wrong=new Set();
   main.innerHTML=`<div class="stack"><section class="panel"><div class="sec" id="tb"><span class="eyebrow">${gradeOf(g).t} · الفصل ${D(c.n)}: ${c.t}</span><h2 class="lt">اختبار الفصل</h2><div class="meter" id="tm"></div><div style="height:16px"></div><div class="qa"></div><div class="row"><button type="button" class="primary" id="tn" hidden>التالي</button></div></div></section></div>`;
   const box=document.getElementById('tb');
-  const show=()=>{ box.querySelector('#tm').innerHTML=D(`السؤال ${i+1} من 10 · الدرجة ${score}`)+`<span class="bar2"><b style="width:${i*10}%"></b></span>`; box.querySelector('#tn').hidden=true;
-    renderQ(box,qs[i].q,ok=>{ if(ok) score++; else wrong.add(qs[i].l); box.querySelector('.fbx').innerHTML=ok?`<div class="fb ok"><h4>صحيح</h4></div>`:`<div class="fb no"><h4>الحل:</h4><ol>${qs[i].q.why.filter(Boolean).map(w=>`<li>${D(autoMath(w))}</li>`).join('')}</ol></div>`; box.querySelector('#tn').hidden=false; box.querySelector('#tn').textContent=i<9?'التالي':'عرض النتيجة'; }); };
-  box.querySelector('#tn').onclick=()=>{ i++; if(i<10) show(); else {
-    const msg=score>=9?'ممتاز! جاهزية عالية لهذا الفصل.':score>=7?'جيد جدًا، تفيد مراجعة الدروس المقترحة.':'تلزم المراجعة، والبداية بالدروس التالية.';
-    box.innerHTML=`<span class="eyebrow">${gradeOf(g).t} · الفصل ${D(c.n)}: ${c.t}</span><h2 class="lt">نتيجة الاختبار</h2><div class="score">${D(score)} / ${D(10)}</div><p>${msg}</p>${wrong.size?`<h3>دروس للمراجعة</h3><ul>${[...wrong].map(l=>`<li><a href="#${l.id}">${l.t}</a></li>`).join('')}</ul>`:''}<div class="row"><button type="button" class="primary" id="again">اختبار جديد</button><a class="btn" href="#g-${g}">صفحة الصف</a></div>`;
+  const show=()=>{ box.querySelector('#tm').innerHTML=D(`السؤال ${i+1} من ${N} · الدرجة ${score}`)+`<span class="bar2"><b style="width:${i*100/N}%"></b></span>`; box.querySelector('#tn').hidden=true;
+    renderQ(box,qs[i].q,ok=>{ if(ok) score++; else wrong.add(qs[i].l); box.querySelector('.fbx').innerHTML=ok?`<div class="fb ok"><h4>صحيح</h4></div>`:`<div class="fb no"><h4>الحل:</h4><ol>${qs[i].q.why.filter(Boolean).map(w=>`<li>${D(autoMath(w))}</li>`).join('')}</ol></div>`; box.querySelector('#tn').hidden=false; box.querySelector('#tn').textContent=i<N-1?'التالي':'عرض النتيجة'; }); };
+  box.querySelector('#tn').onclick=()=>{ i++; if(i<N) show(); else {
+    const msg=score>=N*.9?'ممتاز! جاهزية عالية لهذا الفصل.':score>=N*.7?'جيد جدًا، تفيد مراجعة الدروس المقترحة.':'تلزم المراجعة، والبداية بالدروس التالية.';
+    box.innerHTML=`<span class="eyebrow">${gradeOf(g).t} · الفصل ${D(c.n)}: ${c.t}</span><h2 class="lt">نتيجة الاختبار</h2><div class="score">${D(score)} / ${D(N)}</div><p>${msg}</p>${wrong.size?`<h3>دروس للمراجعة</h3><ul>${[...wrong].map(l=>`<li><a href="#${l.id}">${l.t}</a></li>`).join('')}</ul>`:''}<div class="row"><button type="button" class="primary" id="again">اختبار جديد</button><a class="btn" href="#g-${g}">صفحة الصف</a></div>`;
     box.querySelector('#again').onclick=()=>test(g,chn); } };
   show();
 }

@@ -163,8 +163,8 @@ TR.forEach(T=>{ grade(T.id);
 let mockTimer=null;
 function mock(g){
   clearInterval(mockTimer);
-  const T=TR.find(t=>t.id===g), ls=shuffle(lsOf(g).slice()), qs=[];
-  for(let i=0;i<T.nq;i++){ const l=ls[i%ls.length]; qs.push({l,q:l.gen(),a:null}); } shuffle(qs);
+  const T=TR.find(t=>t.id===g), ls=shuffle(lsOf(g).slice()), qs=qSet(ls,T.nq).map(x=>({l:x.l,q:x.q,a:null}));
+  for(let i=0;qs.length<T.nq;i++){ const l=ls[i%ls.length]; qs.push({l,q:l.gen(),a:null}); }
   const end=Date.now()+MOCK_MIN*60000; let i=0, done=false;
   main.innerHTML=`<div class="stack"><section class="panel"><div class="sec mockq" id="mb"><span class="eyebrow">${gradeOf(g).t}</span><h2 class="lt">اختبار تجريبي كامل</h2>
    <p class="note">مثل المرحلة الأولى: ${D(T.nq)} سؤالًا في ساعتين وبدون آلة حاسبة. لا يظهر التصحيح إلا بعد التسليم، ويمكن الرجوع لأي سؤال قبل التسليم.</p>
