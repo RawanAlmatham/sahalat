@@ -75,7 +75,7 @@ addBarButton();
 
 /* ---------- سياق الصفحة ---------- */
 function context(withQ){
-  var c={url:location.href.split('#')[0], hash:location.hash||'#home', page:el('main h2')||document.title, where:el('main .eyebrow'),
+  var c={url:location.href.split('#')[0], hash:'#'+((typeof routeId==='function'?routeId():(location.hash||'').slice(1))||'home'), page:el('main h2')||document.title, where:el('main .eyebrow'),
     theme:document.documentElement.dataset.theme||'', ua:navigator.userAgent, w:innerWidth, h:innerHeight, t:new Date().toISOString()};
   if(withQ&&last){ c.question=txt(last.q); c.options=(last.opts||[]).map(txt); if(last.ans!=null) c.correct=c.options[last.ans]; if(last.chosen!=null) c.chosen=c.options[last.chosen]; }
   return c;
