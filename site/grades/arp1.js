@@ -4,6 +4,8 @@ const K=window.ARK;
 grade('arp1');
 chapter(1,'أسرتي','الوحدة الأولى');
 chapter(2,'مدرستي','الوحدة الثانية');
+chapter(3,'مدينتي','الوحدة الثالثة');
 ['م','ب','ل','د','ن','ر'].forEach(x=>add(1,`حرف ${K.LN[x]} (${x})`,K.letterLesson(x)));
 ['ص','ف','س','ق','ت','ح'].forEach(x=>add(2,`حرف ${K.LN[x]} (${x})`,K.letterLesson(x)));
+['ا','ط','ز','و','ج','ش'].forEach(x=>add(3,x==='ا'?'حرف الألف (أ، ا)':`حرف ${K.LN[x]} (${x})`,K.letterLesson(x)));
 }
