@@ -551,6 +551,12 @@ const termsOf=base=>GRADES.filter(g=>g.base===base);
 const chsOf=g=>CH.filter(c=>c.g===g);
 const lsOf=(g,n)=>L.filter(l=>l.g===g&&(n==null||l.ch===n));
 const chOf=l=>CH.find(c=>c.g===l.g&&c.n===l.ch);
+/* أسئلة إضافية لدرس موجود: MORE('scp5-2-1',[[سؤال, الإجابة, [بدائل خاطئة], شرح], ...], بانٍ اختياري)
+   تُخلط مع أسئلة الدرس الأصلية، فيكبر بنك الأسئلة ولا تتكرر في الاختبار. */
+function MORE(id,rows,mk){ const l=L.find(x=>x.id===id); if(!l){ console.warn('MORE: لا يوجد درس',id); return; }
+  const g0=l.gen, n=rows.length; let last=-1;
+  l.gen=function(){ if(Math.random()<n/(n+5)){ let i; do{ i=Math.floor(Math.random()*n); }while(n>1&&i===last); last=i;
+    const [q,c,w,why]=rows[i]; return (mk||MC)(q,c,w,[].concat(why||[]),1); } return g0.call(this); }; }
 </script>
 <script src="grades/kit.js"></script>
 <script src="grades/p1.js"></script>
@@ -658,6 +664,9 @@ const chOf=l=>CH.find(c=>c.g===l.g&&c.n===l.ch);
 <script src="grades/ars2b.js"></script>
 <script src="grades/ars3.js"></script>
 <script src="grades/ars3b.js"></script>
+<script src="grades/sc-more.js"></script>
+<script src="grades/en-more.js"></script>
+<script src="grades/ar-more.js"></script>
 <script>
 /* ---------- progress ---------- */
 let prog={};
