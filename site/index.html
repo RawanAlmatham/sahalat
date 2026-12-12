@@ -228,6 +228,40 @@ h3{font-size:clamp(19px,3vw,22px);font-weight:700;letter-spacing:-0.02em;line-he
 .idea p{margin:0 0 10px;max-width:66ch;color:var(--text-body);line-height:1.9;font-size:clamp(16px,2.4vw,18px)}
 .rule{margin-top:16px;background:var(--accent-tint);color:var(--text);border-radius:var(--r-sheet);padding:16px 20px;font-weight:500;max-width:72ch;line-height:1.9}
 .rule b{color:var(--accent-link)}
+/* visual lesson text */
+:root{--t1:#2f69a6;--t2:#2c7a4e;--t3:#a3541a;--t4:#a6416a;--t5:#1d7c7d;--warnc:#9a6512}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--t1:#8cb9ec;--t2:#83cc9f;--t3:#eca56b;--t4:#ec98bb;--t5:#72d0cf;--warnc:#e6b45f}}
+:root[data-theme="dark"]{--t1:#8cb9ec;--t2:#83cc9f;--t3:#eca56b;--t4:#ec98bb;--t5:#72d0cf;--warnc:#e6b45f}
+.tc{font-weight:700;color:var(--tc);text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--tc) 45%,transparent);text-decoration-thickness:2px;text-underline-offset:.32em}
+.tc.t1{--tc:var(--t1)}.tc.t2{--tc:var(--t2)}.tc.t3{--tc:var(--t3)}.tc.t4{--tc:var(--t4)}.tc.t5{--tc:var(--t5)}
+.tc.df{background:color-mix(in srgb,var(--tc) 12%,transparent);border-radius:6px;padding:0 .25em;text-decoration-thickness:2.5px;text-decoration-color:var(--tc)}
+.qt{font-weight:650;color:var(--accent-link)}
+.idea.rich{display:flex;flex-direction:column;gap:12px;max-width:72ch}
+.rcard{--c:var(--accent);position:relative;background:var(--hover);border-radius:var(--r-card);box-shadow:inset 0 0 0 1px var(--hairline);padding:14px 16px 12px;border-inline-start:4px solid var(--c);animation:fadeup .55s var(--ease) both;animation-delay:calc(var(--k,0)*.12s)}
+.rcard.k-def{--c:var(--t1)}.rcard.k-ex{--c:var(--t2)}.rcard.k-steps{--c:var(--t5)}.rcard.k-warn{--c:var(--warnc);background:color-mix(in srgb,var(--warnc) 8%,var(--hover))}
+.rbadge{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--c);background:color-mix(in srgb,var(--c) 13%,transparent);padding:2px 10px 2px 12px;border-radius:var(--r-pill);margin-bottom:6px}
+.rbadge svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.rnum{position:absolute;top:14px;inset-inline-start:14px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:13.5px;font-weight:700;color:var(--accent-link);background:var(--accent-tint)}
+.rcard.k-plain .rbody{padding-inline-start:38px}
+.rp{margin:0 0 6px;color:var(--text-body);line-height:1.95;font-size:clamp(16px,2.4vw,18px)}
+.rp:last-child{margin-bottom:0}
+.ph{font-weight:700;color:var(--text)}.ph.lg{font-weight:inherit;color:inherit}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.echip{background:var(--surface);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--t2) 40%,transparent);color:var(--text);font-weight:600;padding:3px 12px;border-radius:var(--r-pill);line-height:1.7}
+.exl{display:block}
+.echip.nt{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--accent) 35%,transparent)}
+.rcard bdi.en.blk{display:block;margin:8px 0;background:var(--surface);border-radius:12px;padding:8px 14px;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--t2) 40%,transparent);font-weight:600;color:var(--text);text-align:left}
+.rsteps{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:6px;counter-reset:none}
+.rsteps li{display:flex;align-items:center;gap:10px;background:var(--surface);border-radius:12px;padding:7px 12px;box-shadow:var(--sh-card);animation:fadeup .5s var(--ease) both;animation-delay:calc(var(--k,0)*.12s + .3s)}
+.rsteps li i{flex:none;font-style:normal;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;background:var(--t5);color:var(--surface)}
+.rlist{margin:8px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px}
+.rlist li{position:relative;padding-inline-start:20px}
+.rlist li::before{content:"";position:absolute;inset-inline-start:4px;top:.8em;width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.rule.rmem{margin-top:14px;max-width:72ch;--c:var(--accent);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--accent) 30%,transparent)}
+.rule.rmem .rbadge{background:var(--surface)}
+.rule.rmem .rf{background:var(--surface);padding:2px 12px;border-radius:10px;box-shadow:var(--sh-card);margin:3px 0}
+.rule.rmem .ra{margin:0 .3em}
+@media (prefers-reduced-motion:reduce){.rcard,.rsteps li{animation:none}}
 .ex{direction:ltr;unicode-bidi:isolate;display:inline-block;font-variant-numeric:tabular-nums lining-nums;white-space:nowrap;font-weight:600;letter-spacing:.005em}
 .ex .op{font-style:normal;font-weight:500;color:var(--text-2);margin:0 .04em}
 .ex .res{color:var(--accent-link);font-weight:700}
@@ -735,6 +769,51 @@ function kw(h,terms,used){ h=autoMath(h); if(!terms.length) return h; let d=0;
     return p.replace(/[\u0621-\u064A\u0640]+/g,w=>{ const t=terms.find(t=>!used.has(t)&&new RegExp('^(?:[وفب]?(?:ال|لل)|[وفبلك])?'+t).test(w)); if(!t) return w; used.add(t); return `<mark class="kw">${w}</mark>`; }); }).join(''); }
 function ruleHTML(r){ r=autoMath(r); const items=splitTop(r,' · '); if(items.length<2&&splitTop(r,' ← ').length<2) return r; let i=0;
   return items.map(it=>`<span class="ri">${splitTop(it,' ← ').map((c,k)=>(k?`<span class="ra" style="--i:${i}">←</span>`:'')+`<span class="rf" style="--i:${i++}">${c}</span>`).join('')}</span>`).join(''); }
+/* lesson text made visual: colored key terms (same color in the idea and the summary), bold + underlined definitions,
+   cards per idea with a small badge (تعريف / مثال / خطوات / انتبه), steps as numbered cards, examples as chips,
+   English examples in their own box, and the summary as a «تذكّر» callout. Works on the existing lesson text, no data changes. */
+const RX_AR=/^[ء-يً-ْٰـ ]+$/;
+const TOPmap=(h,f)=>{ let d=0; return String(h).split(/(<[^>]+>)/).map(p=>{ if(p.startsWith('<')){ d+=tagDepth(p); return p; } return d>0?p:f(p); }).join(''); };
+const rPlain=h=>String(h).replace(/<[^>]+>/g,'');
+const COPULA=/^(هو|هي|هما|هم|يُسمّى|يسمى|تُسمّى|تسمى|تسمّى|يُسمى|نسمّي|نسمي|يعني|تعني|معناه|اسم|فعل|حرف|إجابة|طريقة|عملية|مقدار|كمية|قوة|مادة|جزء|مجموعة|عدد|كلمة|جملة|أسلوب|علامة|ظاهرة|تغيّر|تغير|انتقال)$/;
+function defHead(t){ if(/^</.test(t)) return ''; const w=rPlain(t).split(/\s+/); for(let n=1;n<=3&&n<w.length;n++){ if(COPULA.test(w[n].replace(/[،:.]/g,''))&&/^(ال|لل)/.test(w[0])&&w.slice(0,n).every(x=>RX_AR.test(x))&&w.slice(1,n).every(x=>/^(ال|لل)/.test(x)||/^(به|فيه|معه|لأجله|له)$/.test(x))) return w.slice(0,n).join(' '); } return ''; }
+function richCtx(l){ const terms=[];
+  const addT=t=>{ t=String(t).replace(/^(و|ف)(?=ال)/,'').trim(); if(t.length<3||t.length>32||!RX_AR.test(t)||terms.some(x=>x===t)) return; terms.push(t); };
+  String(l.rule||'').replace(/<b>([^<]{2,40})<\/b>/g,(m,t)=>addT(t));
+  (l.idea||[]).forEach(s=>{ const h=defHead(s); if(h) addT(h); TOPmap(s,p=>p.replace(/\(([^()]{3,32})\)/g,(m,t)=>(t.split(' ').length<=3&&!/(^|\s)أو\s/.test(t)&&addT(t),m))); });
+  return {terms, col:new Map(terms.map((t,i)=>[t,i%5+1])), title:keyTerms(l.t), used:new Set()}; }
+function paintTerms(h,ctx,cls){ if(!ctx.terms.length) return h; const order=ctx.terms.slice().sort((a,b)=>b.length-a.length), done=new Set();
+  return TOPmap(h,p=>{ for(const t of order){ if(done.has(t)) continue; const re=new RegExp('(^|[\\s(«،:])((?:[وفبل]|لل)?'+t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')(?=$|[\\s)»،.:؛])'); const m=re.exec(p); if(!m) continue; done.add(t);
+      const i=m.index+m[1].length; p=p.slice(0,i)+`\u0001${ctx.col.get(t)}\u0002${m[2]}\u0003`+p.slice(i+m[2].length); }
+    return p.replace(/\u0001(\d)\u0002([^\u0003]*)\u0003/g,(m,c,w)=>`<b class="tc t${c}${cls?' '+cls:''}">${w}</b>`); }); }
+function paintQuotes(h){ return TOPmap(h,p=>p.replace(/«([^«»]{1,40})»/g,'<span class="qt">«$1»</span>')); }
+function paint(h,ctx,def){ h=autoMath(h); if(def){ const i=h.indexOf(def); if(i===0||(i>0&&!/</.test(h.slice(0,i)))){ h=h.slice(0,i)+`<b class="tc t${ctx.col.get(def)||1} df">${def}</b>`+h.slice(i+def.length); } }
+  h=paintQuotes(paintTerms(h,ctx)); return kw(h,ctx.title,ctx.used); }
+const RI={def:'<svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5zM4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></svg>',
+  ex:'<svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg>',
+  steps:'<svg viewBox="0 0 24 24"><path d="M4 18h5v-5h5V8h6"/><path d="M17 5l3 3-3 3"/></svg>',
+  warn:'<svg viewBox="0 0 24 24"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.01"/></svg>',
+  mem:'<svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg>'};
+const RLBL={def:'تعريف',ex:'مثال',steps:'خطوات',warn:'انتبه'};
+const WARN=/^(انتبه|احذر|تنبيه|لاحظ|لا تخلط|لا ن|لا ت|خطأ|لكن|الفرق:|يختلف|ليس|ليست|تذكّر|تذكر)/;
+/* one sub-sentence: «head: a، b، c» becomes a head line plus chips or numbered steps */
+function richPart(s,ctx,def,kind){ const c=splitTop(s,': '); if(c.length===2){ let items=splitTop(c[1].replace(/[.。]\s*$/,''),'، ').map(t=>t.trim().replace(/^(ثم|و)\s+/,'').replace(/^و(?=ال|[نيت][ء-يً-ْ]{3})/,'').replace(/^ثم\s+/,'')).filter(Boolean);
+    const head=c[0].trim(), allEn=/^<bdi[^>]*lang="en"[\s\S]*<\/bdi>[.!?؟]?$/.test(c[1].trim());
+    if(allEn) return {kind:kind.k||'ex', html:`<span class="ph${rPlain(head).length>42?' lg':''}">${paint(head,ctx,def)}:</span><span class="exl">${c[1].trim()}</span>`};
+    const bal=t=>{ const q=rPlain(t); return q.split('(').length===q.split(')').length&&q.split('{').length===q.split('}').length&&q.split('«').length===q.split('»').length; }, short=items.every(t=>rPlain(t).length<=48&&bal(t)), tiny=items.every(t=>rPlain(t).length<=16);
+    if(items.length>=3&&short){ const isEx=/(مثل\S*|منها|أمثلة\S*|كـ)$/.test(rPlain(head).trim()), isSt=!isEx&&(/(خطوات|مراحل|بالترتيب|ترتيب)/.test(rPlain(head))||/ثم/.test(rPlain(c[1])));
+      if(isSt) return {kind:'steps', html:`<span class="ph${rPlain(head).length>42?' lg':''}">${paint(head,ctx,def)}:</span><ol class="rsteps">${items.map((t,k)=>`<li style="--k:${k}"><i>${k+1}</i><span>${paint(t,ctx)}</span></li>`).join('')}</ol>`};
+      if(isEx||tiny) return {kind:isEx?'ex':'', html:`<span class="ph${rPlain(head).length>42?' lg':''}">${paint(head,ctx,def)}:</span><span class="chips">${items.map(t=>`<span class="echip${isEx?'':' nt'}">${paint(t,ctx)}</span>`).join('')}</span>`};
+      return {kind:'', html:`<span class="ph${rPlain(head).length>42?' lg':''}">${paint(head,ctx,def)}:</span><ul class="rlist">${items.map(t=>`<li>${paint(t,ctx)}</li>`).join('')}</ul>`}; }
+  }
+  return {kind:'', html:paint(s,ctx,def)}; }
+function richIdea(t,ctx,n){ t=String(t).replace(/<bdi class="en sen"([^>]*)>([^<]*[.?!])<\/bdi>[،,]?\s*/g,'<bdi class="en sen blk"$1>$2</bdi>'); const def=defHead(t); const parts=splitTop(t,'. ').map((s,i,a)=>s+(i<a.length-1?'.':'')).filter(s=>rPlain(s).trim());
+  const k={k:''}; const out=parts.map((s,i)=>{ const r=richPart(s,ctx,i===0?def:'',k); if(!k.k&&r.kind) k.k=r.kind; return `<p class="rp">${r.html}</p>`; });
+  let kind=def?'def':k.k; if(!kind&&WARN.test(rPlain(t).trim())) kind='warn'; if(!kind&&/(مثل|مثال|مثلًا)/.test(rPlain(t))&&/«|<bdi/.test(t)) kind='ex';
+  return `<div class="rcard ${kind?'k-'+kind:'k-plain'}" style="--k:${n}">${kind?`<span class="rbadge">${RI[kind]}${RLBL[kind]}</span>`:`<span class="rnum">${n+1}</span>`}<div class="rbody">${out.join('')}</div></div>`; }
+function richRule(r,ctx){ let h=ruleHTML(r); h=h.replace(/<b>([^<]{2,40})<\/b>/g,(m,t)=>{ const c=ctx.col.get(t.replace(/^(و|ف)(?=ال)/,'').trim()); return c?`<b class="tc t${c}">${t}</b>`:m; });
+  return `<div class="rule rmem"><span class="rbadge">${RI.mem}${'تذكّر'}</span><div class="rmb">${h}</div></div>`; }
+function richLesson(l){ const ctx=richCtx(l); return `<div class="idea rich">${l.idea.map((t,k)=>richIdea(t,ctx,k)).join('')}</div>${richRule(l.rule,ctx)}`; }
 /* concept drawing: a picture that builds step by step, one sentence per step */
 function Viz(host,f){ const v=f(); const N=v.caps.length;
   host.innerHTML=`<figure class="viz"><div class="vz-stage" title="الخطوة التالية">${v.svg}</div><figcaption class="vz-cap" aria-live="polite"></figcaption><div class="vz-ctl"><span class="vz-dots">${v.caps.map(()=>'<i></i>').join('')}</span><span class="row" style="margin:0"><button type="button" data-v="prev">السابق</button><button type="button" data-v="next">التالي</button><button type="button" data-v="re">↻ إعادة الرسم</button></span></div></figure>`;
@@ -754,8 +833,8 @@ function Viz(host,f){ const v=f(); const N=v.caps.length;
 }
 function lessonSteps(l,q){
   const s=[{h:l.t,title:true}];
-  const terms=keyTerms(l.t), used=new Set();
-  l.idea.forEach(t=>s.push({h:kw(t,terms,used)}));
+  const ctx=richCtx(l);
+  l.idea.forEach(t=>s.push({h:paint(t,ctx,defHead(t))}));
   const sci=((gradeOf(l.g)||{}).sj||'math')!=='math';
   s.push({h:'<b>'+(sci?'الخلاصة':'القاعدة')+':</b> <span class="rule-in">'+ruleHTML(l.rule)+'</span>'});
   s.push({h:'<b>'+(sci?'سؤال':'مثال')+':</b> '+q.q});
@@ -935,7 +1014,7 @@ function lesson(l){
   const gl=lsOf(l.g), idx=gl.indexOf(l), prev=gl[idx-1], next=gl[idx+1], c=chOf(l), G=gradeOf(l.g);
   main.innerHTML=`<div class="stack">
    <section class="panel"><div class="sec"><span class="eyebrow">${G.sj&&G.sj!=='math'?subjName(G.sj)+' · ':''}${G.t} · الفصل ${D(c.n)}: ${c.t} · الدرس ${D(l.k)}</span><h2 class="lt">${l.t}</h2>
-    <div class="idea">${(()=>{ const terms=keyTerms(l.t), used=new Set(); return l.idea.map((t,k)=>`<p style="--k:${k}">${D(kw(t,terms,used))}</p>`).join(''); })()}</div><div class="rule">${D(ruleHTML(l.rule))}</div></div>
+    ${D(richLesson(l))}</div>
    ${vizOf(l)?'<div class="sec"><h3>الفكرة بالرسم</h3><div id="vz"></div></div>':''}
    <div class="sec"><h3>الشرح المتحرك</h3><div id="pl"></div><div class="row"><button type="button" id="samevid">↻ إعادة المثال نفسه</button><button type="button" id="newvid">مثال جديد</button></div></div></section>
    <section class="panel"><div class="sec" id="practice"></div></section>
