@@ -488,6 +488,8 @@ const OPS=/ ([×÷+−=≈≠<>≤≥]) /g;
 const x=s=>{ s=String(s); let h=s.split(/(<[^>]+>)/).map(p=>p.startsWith('<')?p:p.replace(/\u200E/g,'').replace(/[\d٠-٩]+(?:[.,٫][\d٠-٩]+)*|[\u0621-\u064A\u0640]+/g,m=>'\u200E'+m+'\u200E')).join('');
   if(!/<svg|<br/.test(h)){ h=resWrap(h); h=h.split(/(<[^>]+>)/).map(p=>p.startsWith('<')?p:p.replace(OPS,' <i class="op">$1</i> ')).join(''); }
   return `<span class="ex">${h}</span>`; };
+/* قائمة أعداد تُقرأ من اليمين لليسار: كل عنصر معزول باتجاهه، والفواصل في سياق الصفحة العربي. */
+const xs=(a,tail='')=>a.map(v=>x(v)).join(' ، ')+(tail?' ، '+tail:'');
 const MTOK='(?:√\\(|[√(])?−?(?:[\\d٠-٩]+(?:[.,٫][\\d٠-٩]+)*(?:⁄[\\d٠-٩]+)?[½⅓⅔¼¾⅕⅛]?(?:[أبجدسصعلمنكرقطحهـ][²³⁰¹⁴ⁿˢ]?){0,2}(?![\\u0621-\\u064A\\u0640\\d٠-٩])|[½⅓⅔¼¾⅕⅛]|(?<![\\u0621-\\u064A\\u0640])[أبجدسصعلمنكرقطحهـ](?![\\u0621-\\u064A\\u0640]))\\)?[²³⁰¹⁴ⁿˢ]?[%٪°)]?';
 const MRUN=new RegExp(MTOK+'(?:(?: [×÷+−=≈<>≤≥] |[×÷+=≈<>≤≥])'+MTOK+')+','g');
 function autoMath(h){ let d=0; return String(h).split(/(<[^>]+>)/).map(p=>{ if(p.startsWith('<')){ d+=tagDepth(p); return p; } return d>0?p:p.replace(MRUN,(m,o,str)=>{ const B=/^[\s،.:؛,!؟]?$/, OP=/[×÷+−=≈<>≤≥\d٠-٩½⅓⅔¼¾⅕⅛⁄()]/; return /[\d٠-٩]/.test(m)&&B.test(str[o-1]||'')&&B.test(str[o+m.length]||'')&&!OP.test(str.slice(0,o).trimEnd().slice(-1))&&!OP.test(str.slice(o+m.length).trimStart().charAt(0))&&(m.split('(').length===m.split(')').length)?x(m):m; }); }).join(''); }
