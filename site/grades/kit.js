@@ -59,7 +59,7 @@ K.compare=(o={})=>W(o,{idea:['لمقارنة عددين: العدد الذي ف�
   return MC(`لنختر الرمز المناسب: ${f(a)} ◯ ${f(b)}`, x(s), O.filter(v=>v!==s).map(x), [`نقارن المنازل من اليسار.`, `${f(a)} ${s} ${f(b)}`], {order:O.map(x)}); }});
 K.order=(o={})=>W(o,{idea:['الترتيب التصاعدي يبدأ من الأصغر إلى الأكبر، والتنازلي من الأكبر إلى الأصغر.','نقارن الأعداد مثنى مثنى، أو نضعها على خط الأعداد.'],rule:'تصاعدي: من الأصغر · تنازلي: من الأكبر',
  gen(){ const n=o.n??3; let a=[]; const dp=o.dec||0; while(a.length<n){ const v=dp?R((o.min??0)*10**dp,(o.max??10)*10**dp)/10**dp:R(o.min??0,o.max??100); if(!a.includes(v)) a.push(v); }
-  const up=Math.random()<.5, s=a.slice().sort((p,q)=>up?p-q:q-p), f=arr=>x(arr.map(v=>dp?String(v):fmt(v)).join(' ، '));
+  const up=Math.random()<.5, s=a.slice().sort((p,q)=>up?p-q:q-p), f=arr=>xs(arr.map(v=>dp?String(v):fmt(v)));
   const w=[s.slice().reverse(), shuffle(s.slice()), [s[1],s[0],...s.slice(2)]].filter(c=>c.join()!==s.join());
   return MC(`لنرتّب الأعداد ${up?'تصاعديًا (من الأصغر إلى الأكبر)':'تنازليًا (من الأكبر إلى الأصغر)'}: ${f(a)}`, f(s), w.map(f), [`${up?'أصغر':'أكبر'} عدد هو ${x(dp?String(s[0]):fmt(s[0]))}.`, `الترتيب: ${f(s)}`]); }});
 K.beforeAfter=(o={})=>W(o,{idea:['العدد الذي يأتي بعد عدد ما يزيد عليه ١، والذي يأتي قبله ينقص عنه ١.','العدد «بين» عددين يقع في وسطهما على خط الأعداد.'],rule:'بعد = +١ · قبل = −١',
@@ -96,7 +96,7 @@ K.pattern=(o={})=>W(o,{idea:['النمط ترتيب يتكرر وفق قاعدة
    return MC(`ما الشكل التالي في النمط؟<br><span class="emo">${seq.join('')} ؟</span>`, `<span class="emo">${nx}</span>`, A.filter(a=>a!==nx).concat(['🟣']).map(a=>`<span class="emo">${a}</span>`), [`الوحدة المتكررة: ${A.join('')}`, `الشكل التالي ${nx}.`]); }
   const st=pick(o.steps??[1,2,5,10]), dn=!o.up&&Math.random()<.3, a=dn?R(st*6,(o.max??100)):R(o.min??0,(o.max??100)-st*6);
   const seq=[0,1,2,3].map(i=>dn?a-st*i:a+st*i), nx=dn?a-st*4:a+st*4;
-  return MC(`ما العدد التالي في النمط: ${x(seq.map(fmt).join(' ، ')+' ، ...')}؟`, XF(nx), [XF(dn?nx-st:nx+st),XF(dn?nx+1:nx-1),XF(dn?seq[3]-1:seq[3]+1)], [`القاعدة: ${dn?'نطرح':'نضيف'} ${X(st)} في كل مرة.`, x(`${fmt(seq[3])} ${dn?'−':'+'} ${st} = ${fmt(nx)}`)]); }});
+  return MC(`ما العدد التالي في النمط: ${xs(seq.map(fmt),'...')}؟`, XF(nx), [XF(dn?nx-st:nx+st),XF(dn?nx+1:nx-1),XF(dn?seq[3]-1:seq[3]+1)], [`القاعدة: ${dn?'نطرح':'نضيف'} ${X(st)} في كل مرة.`, x(`${fmt(seq[3])} ${dn?'−':'+'} ${st} = ${fmt(nx)}`)]); }});
 
 /* ---------- operations on whole numbers ---------- */
 function carryTest(a,b){ const s=String(a).split('').reverse(), t=String(b).split('').reverse(); for(let i=0;i<Math.max(s.length,t.length);i++) if((+s[i]||0)+(+t[i]||0)>=10) return true; return false; }
