@@ -40,11 +40,11 @@ function loadEn(){ try{ const vs=speechSynthesis.getVoices().filter(v=>/^en/i.te
 try{ loadEn(); speechSynthesis.addEventListener('voiceschanged',loadEn); }catch(e){}
 const clean=t=>t.replace(/_{2,}/g,' … ').replace(/\s+/g,' ').trim();
 function utter(t,lang){ const u=new SpeechSynthesisUtterance(t); if(lang==='en'){ if(enVoice){ u.voice=enVoice; u.lang=enVoice.lang; } else u.lang='en-US'; u.rate=.85; }
-  else { const av=(typeof arVoice!=='undefined')?arVoice:null; if(av){ u.voice=av; u.lang=av.lang; } else u.lang='ar-SA'; u.rate=.92; } return u; }
+  else { const av=(typeof arVoice!=='undefined')?arVoice:null; if(av){ u.voice=av; u.lang=av.lang; } else u.lang='ar-SA'; u.rate=.9; } return u; }
 /* speak a player step that contains English: returns true if it started */
 window.EN_SAY=function(el,done){ try{
   const c=el.cloneNode(true); c.querySelectorAll('svg').forEach(s=>s.remove()); c.querySelectorAll('[lang=en]').forEach(n=>n.replaceWith('\u0001'+n.textContent+'\u0002'));
-  const parts=c.textContent.split(/\u0001([^\u0002]*)\u0002/).map((t,i)=>[clean(t),i%2?'en':'ar']).filter(p=>p[0]&&/[A-Za-z؀-ۿ]/.test(p[0]));
+  const parts=c.textContent.split(/\u0001([^\u0002]*)\u0002/).map((t,i)=>[i%2||typeof speakable!=='function'?clean(t):speakable(t),i%2?'en':'ar']).filter(p=>p[0]&&/[A-Za-z؀-ۿ]/.test(p[0]));
   if(!parts.length) return false; speechSynthesis.cancel();
   parts.forEach((p,i)=>{ const u=utter(p[0],p[1]); if(i===parts.length-1) u.onend=done; speechSynthesis.speak(u); }); return true; }catch(e){ return false; } };
 /* tap an English word or sentence in the lesson to hear it */
