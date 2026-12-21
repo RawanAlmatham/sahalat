@@ -760,7 +760,7 @@ function sayAr(txt,done){ let fin=false, guard=null; const end=()=>{ if(fin) ret
 
 /* ---------- recorded voice: each explanation sentence is generated once (Gemini TTS, male voice) and stored on our server
    under audio/v1/<key>.m4a; a sentence without a recording (new random examples) falls back to the device voice ---------- */
-const REC_DIR='audio/v1/';
+const REC_DIR='/audio/v1/';
 const canonSpeech=t=>String(t).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]).replace(/\s+/g,' ').trim();
 function speechKey(t){ let h1=0xdeadbeef, h2=0x41c6ce57; for(let i=0;i<t.length;i++){ const ch=t.charCodeAt(i); h1=Math.imul(h1^ch,2654435761); h2=Math.imul(h2^ch,1597334677); }
   h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909); h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);
