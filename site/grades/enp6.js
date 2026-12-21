@@ -9,7 +9,7 @@ const PROF=[['pharmacist','صيدلي'],['accountant','محاسب'],['translator
 const gEnjoy=()=>{ const v=rnd(['play chess','build robots','read about space','make pottery','help people','record podcasts']), i=v.indexOf(' '), ing=window.ENG.ING(v.slice(0,i))+v.slice(i), s=rnd(['I enjoy','She is good at','He is interested in','We love']);
   return Q(F(`${s} ___.`,`نكمل بـ {${v}}:`),ing,[v,'to '+v,v.slice(0,i)+'s'+v.slice(i)],['بعد {enjoy / love} وبعد حرف الجر ({at, in}) نستعمل الفعل مع {ing}.']); };
 const gWho=()=>{ const [j,a]=rnd(PROF), def={pharmacist:'gives you medicine',accountant:'works with money and numbers',translator:'changes words into another language',electrician:'fixes lights and wires',carpenter:'makes things from wood',surgeon:'operates on patients',lawyer:'helps people in court','police officer':'keeps people safe'}[j];
-  return Q(F(`A ${j} is a person ___ ${def}.`),'who',['which','where','what'],['نصف الشخص بـ {who}.',`{${j}} = ${a}`]); };
+  return Q(F(`${/^[aeiou]/.test(j)?'An':'A'} ${j} is a person ___ ${def}.`),'who',['which','where','what'],['نصف الشخص بـ {who}.',`{${j}} = ${a}`]); };
 
 grade('enp6');
 chapter(1,E('Living Things'),'الكائنات الحية');

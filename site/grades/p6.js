@@ -9,7 +9,7 @@ chapter(5,'القياس: الطول والكتلة والسعة','القياس')
 const X=K.X;
 function dotSVG(vals){ const lo=Math.min(...vals), hi=Math.max(...vals), sx=34, w=40+(hi-lo)*sx; const cnt={}; let g='';
   vals.forEach(v=>{ cnt[v]=(cnt[v]||0)+1; const cx=20+(v-lo)*sx, cy=118-cnt[v]*16; g+=`<text x="${cx}" y="${cy}" font-size="15" text-anchor="middle" fill="var(--accent)">✕</text>`; });
-  for(let v=lo;v<=hi;v++) g+=`<line x1="${20+(v-lo)*sx}" y1="122" x2="${20+(v-lo)*sx}" y2="128" stroke="var(--text-3)"/><text x="${20+(v-lo)*sx}" y="144" font-size="12" text-anchor="middle">${v}</text>`;
+  for(let v=lo;v<=hi;v++) g+=`<line x1="${20+(v-lo)*sx}" y1="122" x2="${20+(v-lo)*sx}" y2="128" stroke="var(--text-3)"/><text x="${20+(v-lo)*sx}" y="146" font-size="16" text-anchor="middle">${v}</text>`;
   return `<svg class="kfig" viewBox="0 0 ${w} 150" width="${w}" height="150" role="img" aria-label="تمثيل بالنقاط"><line x1="6" y1="125" x2="${w-6}" y2="125" stroke="var(--text-3)"/>${g}</svg>`; }
 
 /* ===== ١ الأنماط العددية والدوال ===== */
