@@ -11,8 +11,8 @@ const X=K.X, XF=K.XF;
 const DAYS=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس'];
 function lineSVG(labels,vals){ const mx=Math.max(...vals), mn=0, H=120, sx=58; let g='', pts=vals.map((v,i)=>[30+i*sx, 10+H-(v-mn)/(mx-mn||1)*H]);
   g+=`<polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="var(--accent)" stroke-width="3"/>`;
-  pts.forEach((p,i)=>{ g+=`<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="var(--accent)"/><text x="${p[0]}" y="${p[1]-8}" font-size="12" text-anchor="middle">${vals[i]}</text><text x="${p[0]}" y="${H+30}" font-size="11" text-anchor="middle">${labels[i]}</text>`; });
-  const w=30+labels.length*sx; return `<svg class="kfig" viewBox="0 0 ${w} ${H+36}" width="${w}" height="${H+36}" role="img" aria-label="تمثيل بالخطوط"><line x1="10" y1="${H+12}" x2="${w}" y2="${H+12}" stroke="var(--text-3)"/>${g}</svg>`; }
+  pts.forEach((p,i)=>{ g+=`<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="var(--accent)"/><text x="${p[0]}" y="${p[1]-10}" font-size="18" font-weight="600" text-anchor="middle">${vals[i]}</text><text x="${p[0]}" y="${H+32}" font-size="14" text-anchor="middle">${labels[i]}</text>`; });
+  const w=30+labels.length*sx; return `<svg class="kfig" viewBox="0 -16 ${w} ${H+54}" width="${w}" height="${H+54}" role="img" aria-label="تمثيل بالخطوط"><line x1="10" y1="${H+12}" x2="${w}" y2="${H+12}" stroke="var(--text-3)"/>${g}</svg>`; }
 function pieSVG(parts){ let a0=-Math.PI/2, g=''; const C=['var(--accent)','#e9a23b','#5bb07a','#c76b9e'];
   parts.forEach((p,i)=>{ const a1=a0+p.v/100*2*Math.PI, lg=p.v>50?1:0, x0=70+60*Math.cos(a0), y0=70+60*Math.sin(a0), x1=70+60*Math.cos(a1), y1=70+60*Math.sin(a1), am=(a0+a1)/2;
    g+=`<path d="M70,70 L${x0.toFixed(1)},${y0.toFixed(1)} A60,60 0 ${lg} 1 ${x1.toFixed(1)},${y1.toFixed(1)} Z" fill="${C[i]}" stroke="var(--surface)" stroke-width="2"/><text x="${(70+38*Math.cos(am)).toFixed(1)}" y="${(74+38*Math.sin(am)).toFixed(1)}" font-size="12" text-anchor="middle" fill="#fff">${p.v}%</text>`; a0=a1; });
