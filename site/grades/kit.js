@@ -34,8 +34,8 @@ function rectSVG(w,h,lw,lh){ const s=Math.min(180/w,110/h,26), W_=w*s, H_=h*s; r
 function sqGrid(w,h){ let g=''; for(let i=0;i<w;i++) for(let j=0;j<h;j++) g+=`<rect x="${i*20}" y="${j*20}" width="20" height="20" fill="var(--accent-tint)" stroke="var(--accent)"/>`; return `<svg class="kfig" viewBox="-1 -1 ${w*20+2} ${h*20+2}" width="${w*20+2}" height="${h*20+2}" role="img" aria-label="شكل على شبكة">${g}</svg>`; }
 const table=(head,rows)=>`<table class="dt"><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table>`;
 function barChart(labels,vals){ const mx=Math.max(...vals), bw=44, H=120; let g='';
-  vals.forEach((v,i)=>{ const h=v/mx*H, xx=20+i*(bw+18); g+=`<rect x="${xx}" y="${H-h+10}" width="${bw}" height="${h}" fill="var(--accent)" rx="3"/><text x="${xx+bw/2}" y="${H-h+4}" font-size="12" text-anchor="middle">${v}</text><text x="${xx+bw/2}" y="${H+28}" font-size="12" text-anchor="middle">${labels[i]}</text>`; });
-  const w=20+vals.length*(bw+18); return `<svg class="kfig" viewBox="0 0 ${w} ${H+36}" width="${w}" height="${H+36}" role="img" aria-label="تمثيل بالأعمدة"><line x1="10" y1="${H+10}" x2="${w}" y2="${H+10}" stroke="var(--text-3)"/>${g}</svg>`; }
+  vals.forEach((v,i)=>{ const h=v/mx*H, xx=20+i*(bw+18); g+=`<rect x="${xx}" y="${H-h+10}" width="${bw}" height="${h}" fill="var(--accent)" rx="3"/><text x="${xx+bw/2}" y="${H-h+3}" font-size="18" font-weight="600" text-anchor="middle">${v}</text><text x="${xx+bw/2}" y="${H+30}" font-size="15" text-anchor="middle">${labels[i]}</text>`; });
+  const w=20+vals.length*(bw+18); return `<svg class="kfig" viewBox="0 -16 ${w} ${H+54}" width="${w}" height="${H+54}" role="img" aria-label="تمثيل بالأعمدة"><line x1="10" y1="${H+10}" x2="${w}" y2="${H+10}" stroke="var(--text-3)"/>${g}</svg>`; }
 const ITEMS=[['التفاح','🍎'],['الموز','🍌'],['البرتقال','🍊'],['العنب','🍇'],['الفراولة','🍓']];
 const NAMES=['سارة','نورة','ريم','لمى','جود','هيا','دانة','لين'];
 K.X=X; K.XF=XF; K.fmt=fmt; K.table=table; K.barChart=barChart; K.barFrac=barFrac; K.clockSVG=clockSVG; K.rectSVG=rectSVG; K.emoRow=emoRow; K.NAMES=NAMES;
@@ -59,7 +59,7 @@ K.compare=(o={})=>W(o,{idea:['لمقارنة عددين: العدد الذي ف�
   return MC(`لنختر الرمز المناسب: ${f(a)} ◯ ${f(b)}`, x(s), O.filter(v=>v!==s).map(x), [`نقارن المنازل من اليسار.`, `${f(a)} ${s} ${f(b)}`], {order:O.map(x)}); }});
 K.order=(o={})=>W(o,{idea:['الترتيب التصاعدي يبدأ من الأصغر إلى الأكبر، والتنازلي من الأكبر إلى الأصغر.','نقارن الأعداد مثنى مثنى، أو نضعها على خط الأعداد.'],rule:'تصاعدي: من الأصغر · تنازلي: من الأكبر',
  gen(){ const n=o.n??3; let a=[]; const dp=o.dec||0; while(a.length<n){ const v=dp?R((o.min??0)*10**dp,(o.max??10)*10**dp)/10**dp:R(o.min??0,o.max??100); if(!a.includes(v)) a.push(v); }
-  const up=Math.random()<.5, s=a.slice().sort((p,q)=>up?p-q:q-p), f=arr=>x(arr.map(v=>dp?String(v):fmt(v)).join(' ، '));
+  const up=Math.random()<.5, s=a.slice().sort((p,q)=>up?p-q:q-p), f=arr=>'<span dir="rtl" style="unicode-bidi:isolate">'+arr.map(v=>x(dp?String(v):fmt(v))).join(' ، ')+'</span>'; /*rtlorder*/
   const w=[s.slice().reverse(), shuffle(s.slice()), [s[1],s[0],...s.slice(2)]].filter(c=>c.join()!==s.join());
   return MC(`لنرتّب الأعداد ${up?'تصاعديًا (من الأصغر إلى الأكبر)':'تنازليًا (من الأكبر إلى الأصغر)'}: ${f(a)}`, f(s), w.map(f), [`${up?'أصغر':'أكبر'} عدد هو ${x(dp?String(s[0]):fmt(s[0]))}.`, `الترتيب: ${f(s)}`]); }});
 K.beforeAfter=(o={})=>W(o,{idea:['العدد الذي يأتي بعد عدد ما يزيد عليه ١، والذي يأتي قبله ينقص عنه ١.','العدد «بين» عددين يقع في وسطهما على خط الأعداد.'],rule:'بعد = +١ · قبل = −١',
@@ -76,8 +76,8 @@ K.tensOnes=(o={})=>W(o,{idea:['كل ١٠ آحاد تكوّن عشرة واحدة
   return MC(`ما العدد المكوّن من ${X(t)} عشرات و ${X(u)} آحاد؟`, X(n), [X(u*10+t),X(t+u),X(n+10)], [x(`${t} × 10 + ${u} = ${n}`)]); }});
 K.placeValue=(o={})=>W(o,{idea:['لكل رقم في العدد منزلة: الآحاد ثم العشرات ثم المئات ثم الألوف، وهكذا كل منزلة أكبر بعشر مرات من التي على يمينها.','قيمة الرقم = الرقم × قيمة منزلته. ففي ٣٥٢ قيمة الرقم ٣ هي ٣٠٠.','نفصل كل ثلاث منازل بفاصلة لتسهيل القراءة.'],rule:'القيمة = الرقم × قيمة المنزلة',
  gen(){ const d=rng(o.digits??[3,4]); let n; do{ n=R(...digitsRange(d)); }while(new Set(String(n)).size<Math.min(d,4));
-  const s=String(n), i=R(0,s.length-1), dig=+s[i], p=s.length-1-i;
-  if(!dig) return this.gen();
+  const s=String(n), ok=[...s].map((c,k)=>k).filter(k=>s[k]!=='0'&&s.indexOf(s[k])===s.lastIndexOf(s[k])); /*uniqdig*/
+  if(!ok.length) return this.gen(); const i=ok[R(0,ok.length-1)], dig=+s[i], p=s.length-1-i;
   if(Math.random()<.5){ const v=dig*10**p; return MC(`ما قيمة الرقم ${X(dig)} في العدد ${XF(n)}؟`, XF(v), [XF(dig),XF(dig*10**(p+1)),XF(p?dig*10**(p-1):dig*100),XF(dig*10**(p+2))].filter(w=>w!==XF(v)), [`الرقم ${X(dig)} في منزلة ${PLACES[p]}.`, `قيمته ${x(`${dig} × ${fmt(10**p)} = ${fmt(v)}`)}`], 1); }
   const ws=[p+1,p-1,p+2,p-2].filter(q=>q>=0&&q<PLACES.length&&q!==p).slice(0,3).map(q=>PLACES[q]);
   return MC(`في أي منزلة يقع الرقم ${X(dig)} في العدد ${XF(n)}؟`, PLACES[p], ws, ['نعدّ المنازل من اليمين: الآحاد، العشرات، المئات، الألوف...', `الرقم ${X(dig)} في منزلة ${PLACES[p]}.`]); }});
@@ -128,7 +128,7 @@ K.props=(o={})=>W(o,{idea:['خاصية الإبدال: تغيير ترتيب ا�
  gen(){ const a=R(2,30), b=(a+R(1,28))%29+2, c=R(2,9), m=o.mul;
   const P=m?[[`${a} × ${b} = ${b} × ${a}`,'الإبدال'],[`(${c} × ${b}) × 2 = ${c} × (${b} × 2)`,'التجميع'],[`${a} × 1 = ${a}`,'العنصر المحايد'],[`${a} × 0 = 0`,'الصفر في الضرب'],[`${c} × (${b} + 2) = ${c}×${b} + ${c}×2`,'التوزيع']]
    :[[`${a} + ${b} = ${b} + ${a}`,'الإبدال'],[`(${a} + ${b}) + ${c} = ${a} + (${b} + ${c})`,'التجميع'],[`${a} + 0 = ${a}`,'العنصر المحايد'],[`${a} − 0 = ${a}`,'طرح الصفر']];
-  const p=pick(P); return MC(`ما الخاصية المستعملة في: ${x(p[0])}؟`, `خاصية ${p[1]}`, P.map(q=>'خاصية '+q[1]).filter(s=>s!=='خاصية '+p[1]), ['ننظر ماذا تغيّر بين الطرفين.', `الخاصية: ${p[1]}.`]); }});
+  const p=pick(P); return MC(`ما الخاصية المستعملة في: ${x(p[0])}؟`, `خاصية ${p[1]}`, P.map(q=>'خاصية '+q[1]).filter(s=>s!=='خاصية '+p[1]&&!(/طرح الصفر|المحايد/.test(s)&&/طرح الصفر|المحايد/.test(p[1]))), ['ننظر ماذا تغيّر بين الطرفين.', `الخاصية: ${p[1]}.`]); }});
 K.estimate=(o={})=>W(o,{idea:['التقدير يعطينا ناتجًا قريبًا من الناتج الصحيح بسرعة.','نقرّب كل عدد أولًا إلى منزلة مناسبة، ثم نجري العملية على الأعداد المقرّبة.','التقدير مفيد للتحقق من معقولية الإجابة.'],rule:'نقرّب أولًا ← ثم نحسب',
  gen(){ const op=pick(o.ops??['+']), to=o.to??10; let a,b;
   if(op==='×'){ a=R(...(o.a||[12,99])); b=R(...(o.b||[2,9])); } else if(op==='÷'){ b=R(2,9); const q=R(...(o.q||[10,99])); a=b*q+R(1,b-1); } else { a=R(...(o.a||[10,99])); b=R(...(o.b||[10,99])); if(op==='−'&&b>a) [a,b]=[b,a]; }
@@ -279,7 +279,7 @@ K.decModel=(o={})=>W(o,{idea:['الكسر العشري طريقة أخرى لك�
   const t=R(1,9); return MC(`لنكتب ${FR(t,10)} على صورة كسر عشري.`, DS(t/10), [DS(t/100),DS(t),DS(t/10+1)], ['المقام ١٠، فالرقم في منزلة الأجزاء من عشرة.', DS(t/10)]); }});
 K.decPlace=(o={})=>W(o,{idea:['المنازل على يمين الفاصلة العشرية: الأجزاء من عشرة، ثم الأجزاء من مئة، ثم الأجزاء من ألف.','قيمة الرقم = الرقم × قيمة منزلته، ففي ٣٫٤٧ قيمة الرقم ٧ هي ٠٫٠٧.'],rule:'٠٫١ ← ٠٫٠١ ← ٠٫٠٠١',
  gen(){ const dp=o.dp??3, w=R(0,99), f=R(10**(dp-1),10**dp-1), s=`${w}.${String(f).padStart(dp,'0')}`; const fs=s.split('.')[1], i=R(0,fs.length-1), dg=+fs[i];
-  if(!dg) return this.gen(); const nm=['الأجزاء من عشرة','الأجزاء من مئة','الأجزاء من ألف'];
+  if(!dg||s.split(fs[i]).length>2) return this.gen(); /*uniqdig*/ const nm=['الأجزاء من عشرة','الأجزاء من مئة','الأجزاء من ألف'];
   return MC(`ما قيمة الرقم ${X(dg)} في العدد ${x(s)}؟`, DS(dg/10**(i+1)), [DS(dg/10**(i+2)),DS(dg/10**i),X(dg)].filter(v=>v!==DS(dg/10**(i+1))), [`الرقم ${X(dg)} في منزلة ${nm[i]}.`, DS(dg/10**(i+1))]); }});
 K.decRound=(o={})=>W(o,{idea:['نقرّب الكسر العشري بالطريقة نفسها للأعداد الكلية: ننظر إلى الرقم على يمين منزلة التقريب.','إذا كان ٥ أو أكثر نزيد رقم المنزلة ١، وإلا نُبقيه، ونحذف ما على يمينه.'],rule:'٥ فأكثر ← نزيد',
  gen(){ const p=pick(o.to??[0,1,2]), v=R(100,99999)/1000; const r=+(Math.round(v*10**p)/10**p).toFixed(p); const nm=['أقرب عدد كلي','أقرب جزء من عشرة','أقرب جزء من مئة'][p];
@@ -455,8 +455,8 @@ K.nline=(lo,hi,o={})=>{ const n=o.n??(hi-lo), W=320, L=18, sc=v=>L+(v-lo)/(hi-lo
   return `<svg class="kfig" viewBox="0 0 ${W} 76" width="${W}" style="max-width:100%;direction:ltr">${g}</svg>`; };
 /* ---------- shared figures for statistics ---------- */
 K.hist=(labels,vals)=>{ const mx=Math.max(...vals), H=120, bw=56; let g='';
-  vals.forEach((v,i)=>{ const h=v/mx*H, xx=10+i*bw; g+=`<rect x="${xx}" y="${H-h+10}" width="${bw}" height="${h}" fill="var(--accent)" stroke="var(--surface)" stroke-width="2"/><text x="${xx+bw/2}" y="${H-h+4}" font-size="12" text-anchor="middle">${v}</text><text x="${xx+bw/2}" y="${H+28}" font-size="11" text-anchor="middle">${labels[i]}</text>`; });
-  const w=20+vals.length*bw; return `<svg class="kfig" viewBox="0 0 ${w} ${H+36}" width="${w}" height="${H+36}" role="img" aria-label="مدرج تكراري"><line x1="6" y1="${H+10}" x2="${w}" y2="${H+10}" stroke="var(--text-3)"/>${g}</svg>`; };
+  vals.forEach((v,i)=>{ const h=v/mx*H, xx=10+i*bw; g+=`<rect x="${xx}" y="${H-h+10}" width="${bw}" height="${h}" fill="var(--accent)" stroke="var(--surface)" stroke-width="2"/><text x="${xx+bw/2}" y="${H-h+3}" font-size="18" font-weight="600" text-anchor="middle">${v}</text><text x="${xx+bw/2}" y="${H+30}" font-size="14" text-anchor="middle">${labels[i]}</text>`; });
+  const w=20+vals.length*bw; return `<svg class="kfig" viewBox="0 -16 ${w} ${H+54}" width="${w}" height="${H+54}" role="img" aria-label="مدرج تكراري"><line x1="6" y1="${H+10}" x2="${w}" y2="${H+10}" stroke="var(--text-3)"/>${g}</svg>`; };
 K.pie=parts=>{ let a0=-Math.PI/2, g=''; const C=['var(--accent)','#e9a23b','#5bb07a','#c76b9e'];
   parts.forEach((p,i)=>{ const a1=a0+p.v/100*2*Math.PI, lg=p.v>50?1:0, x0=70+60*Math.cos(a0), y0=70+60*Math.sin(a0), x1=70+60*Math.cos(a1), y1=70+60*Math.sin(a1), am=(a0+a1)/2;
    g+=`<path d="M70,70 L${x0.toFixed(1)},${y0.toFixed(1)} A60,60 0 ${lg} 1 ${x1.toFixed(1)},${y1.toFixed(1)} Z" fill="${C[i]}" stroke="var(--surface)" stroke-width="2"/><text x="${(70+38*Math.cos(am)).toFixed(1)}" y="${(74+38*Math.sin(am)).toFixed(1)}" font-size="12" text-anchor="middle" fill="#fff">${p.v}%</text>`; a0=a1; });

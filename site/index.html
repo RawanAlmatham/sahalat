@@ -443,6 +443,8 @@ body.is-home nav.side{display:none}
 @media (max-width:900px){.lp-hero{grid-template-columns:1fr}.lp-art{min-height:360px;order:-1}.lp-feat{grid-template-columns:1fr 1fr}.lp-feat .lp-card{border-inline-start:1px solid var(--hairline)}.lp-feat .lp-card:nth-child(2n){border-inline-start:0}}
 @media (max-width:640px){.lp-stats div{padding:18px 8px}.lp-feat,.lp-steps{grid-template-columns:1fr}.lp-feat .lp-card{border-inline-start:0}.lp-card.wide{grid-template-columns:1fr}.lp-steps div+div{border-inline-start:0;border-top:1px solid var(--hairline)}.lp-cta .btn{flex:1}.lp-art{min-height:330px}.mk-side{width:128px;inset-inline-end:-6px;bottom:-44px}}
 @media (prefers-reduced-motion:reduce){.lp *,.lp *::before,.lp *::after{animation:none!important}.rv{opacity:1;transform:none;transition:none}}
+@supports not (color:color-mix(in srgb,red 50%,transparent)){:root{--accent-tint:rgba(117,105,173,.13);--hl:rgba(117,105,173,.3);--ok-tint:rgba(63,139,120,.14);--bad-tint:rgba(173,80,80,.13)}}
+html.mrtl .ex{direction:rtl}html.mrtl .ex .sq{display:inline-block;transform:scaleX(-1);margin-right:0;margin-left:-.04em}html.mrtl .ex sup,html.mrtl .ex sub{margin-left:0;margin-right:.06em}
 </style>
 </head>
 <body>
@@ -489,7 +491,7 @@ const x=s=>{ s=String(s); let h=s.split(/(<[^>]+>)/).map(p=>p.startsWith('<')?p:
   if(!/<svg|<br/.test(h)){ h=resWrap(h); h=h.split(/(<[^>]+>)/).map(p=>p.startsWith('<')?p:p.replace(OPS,' <i class="op">$1</i> ')).join(''); }
   return `<span class="ex">${h}</span>`; };
 const MTOK='(?:√\\(|[√(])?−?(?:[\\d٠-٩]+(?:[.,٫][\\d٠-٩]+)*(?:⁄[\\d٠-٩]+)?[½⅓⅔¼¾⅕⅛]?(?:[أبجدسصعلمنكرقطحهـ][²³⁰¹⁴ⁿˢ]?){0,2}(?![\\u0621-\\u064A\\u0640\\d٠-٩])|[½⅓⅔¼¾⅕⅛]|(?<![\\u0621-\\u064A\\u0640])[أبجدسصعلمنكرقطحهـ](?![\\u0621-\\u064A\\u0640]))\\)?[²³⁰¹⁴ⁿˢ]?[%٪°)]?';
-const MRUN=new RegExp(MTOK+'(?:(?: [×÷+−=≈<>≤≥] |[×÷+=≈<>≤≥])'+MTOK+')+','g');
+const MRUN=(()=>{ const mk=t=>new RegExp(t+'(?:(?: [×÷+−=≈<>≤≥] |[×÷+=≈<>≤≥])'+t+')+','g'); try{ return mk(MTOK); }catch(e){ return mk(MTOK.split('(?<![\\u0621-\\u064A\\u0640])').join('')); } })(); /*oldsafari*/
 function autoMath(h){ let d=0; return String(h).split(/(<[^>]+>)/).map(p=>{ if(p.startsWith('<')){ d+=tagDepth(p); return p; } return d>0?p:p.replace(MRUN,(m,o,str)=>{ const B=/^[\s،.:؛,!؟]?$/, OP=/[×÷+−=≈<>≤≥\d٠-٩½⅓⅔¼¾⅕⅛⁄()]/; return /[\d٠-٩]/.test(m)&&B.test(str[o-1]||'')&&B.test(str[o+m.length]||'')&&!OP.test(str.slice(0,o).trimEnd().slice(-1))&&!OP.test(str.slice(o+m.length).trimStart().charAt(0))&&(m.split('(').length===m.split(')').length)?x(m):m; }); }).join(''); }
 const sq=v=>`<span class="sq">√</span><span class="rad">${v}</span>`;
 const pw=(b,e)=>`${b}<sup>${e}</sup>`;
@@ -511,8 +513,8 @@ const near=c=>[c+1,c-1,c+2,c*2,c+10,c-2,c+5].filter(v=>v!==c);
 let arDigits=true;
 try{ if(localStorage.getItem('g8-digits')==='en') arDigits=false; }catch(e){}
 const AR='٠١٢٣٤٥٦٧٨٩';
-function D(s){ if(!arDigits) return s;
-  let en=0; return String(s).split(/(<[^>]+>)/).map(p=>p.startsWith('<')?(/^<bdi[^>]*lang="en"/.test(p)?en++:(p==='</bdi>'&&en?en--:0),p):en?p:p.replace(/(\d)\.(\d)/g,'$1٫$2').replace(/\d/g,d=>AR[d]).replace(/%/g,'٪')).join(''); }
+function D(s){ document.documentElement.classList.toggle('mrtl',arDigits); /*rtlmath*/ if(!arDigits) return s;
+  let en=0; return String(s).split(/(<[^>]+>)/).map(p=>p.startsWith('<')?(/^<bdi[^>]*lang="en"/.test(p)?en++:(p==='</bdi>'&&en?en--:0),p):en?p:p.replace(/(\d)\.(\d)/g,'$1٫$2').replace(/\d/g,d=>AR[d]).replace(/%/g,'٪').replace(/\u200E/g,'\u200F')).join(''); }
 
 /* ---------- SVG figures ---------- */
 function triSVG(a,b,c){ // right triangle, labels are strings
@@ -686,8 +688,13 @@ try{ prog=JSON.parse(localStorage.getItem('g8-prog')||'{}')||{}; }catch(e){ prog
 const saveProg=()=>{ try{ localStorage.setItem('g8-prog',JSON.stringify(prog)); }catch(e){} };
 const st=id=>prog[id]||(prog[id]={c:0,t:0,s:0});
 const GOAL=8;
-const mastered=id=>st(id).c>=GOAL;
-const stLabel=id=>{ const s=prog[id]; if(!s||!s.t) return ''; return mastered(id)?'✓ متقن':D(Math.min(s.c,GOAL)+'/'+GOAL); };
+/* هدف الدرس: ٨ إجابات صحيحة، أو عدد أسئلته المختلفة إذا كان بنكه أصغر (حتى لا يضطر الطالب لتكرار السؤال نفسه) */
+const goals={};
+const goalOf=id=>{ if(goals[id]) return goals[id]; const l=L.find(x=>x.id===id); if(!l) return GOAL; const seen=new Set();
+  for(let miss=0;seen.size<GOAL&&miss<60;){ let k; try{ k=qKey(l.gen()); }catch(e){ miss++; continue; } if(seen.has(k)) miss++; else { seen.add(k); miss=0; } }
+  return goals[id]=Math.max(3,seen.size); };
+const mastered=id=>{ const c=st(id).c; return c>=GOAL||(c>=3&&c>=goalOf(id)); };
+const stLabel=id=>{ const s=prog[id]; if(!s||!s.t) return ''; return mastered(id)?'✓ متقن':D(Math.min(s.c,goalOf(id))+'/'+goalOf(id)); };
 
 /* ---------- speech: pick the best Arabic voice on this device ---------- */
 let arVoice=null;
@@ -1017,8 +1024,9 @@ function practice(l,box,pl){
   let q;
   const s=st(l.id);
   box.innerHTML=`<h3>تدريب <span class="chip" id="mt"></span></h3><div class="qa"></div><div class="row"><button type="button" class="primary" id="nq">سؤال جديد</button><button type="button" id="anim" hidden>الحل متحركًا</button></div>`;
-  const meter=()=>{ box.querySelector('#mt').innerHTML=mastered(l.id)?'✓ تم إتقان هذا الدرس':D(`${Math.min(s.c,GOAL)} / ${GOAL} إجابات صحيحة`); };
-  const recent=[]; const ask=()=>{ q=genNew(l,new Set(recent))||genNew(l,new Set(recent.slice(-1)))||l.gen(); recent.push(qKey(q)); if(recent.length>12) recent.shift(); box.querySelector('#anim').hidden=true; renderQ(box,q,ok=>{
+  const meter=()=>{ box.querySelector('#mt').innerHTML=mastered(l.id)?'✓ تم إتقان هذا الدرس':D(`${Math.min(s.c,goalOf(l.id))} / ${goalOf(l.id)} إجابات صحيحة`); };
+  /* نمر على كل أسئلة الدرس قبل أن يعود أي سؤال */
+  let recent=[]; const ask=()=>{ q=genNew(l,new Set(recent),150); if(!q){ recent=recent.slice(-1); q=genNew(l,new Set(recent),150)||l.gen(); } recent.push(qKey(q)); if(recent.length>40) recent.shift(); box.querySelector('#anim').hidden=true; renderQ(box,q,ok=>{
      s.t++; if(ok){s.c++;s.s++;}else{s.s=0;} saveProg(); meter(); buildNav(l.id);
      const praise=pick(['أحسنت!','ممتاز!','إجابة صحيحة!','رائع، إلى الأمام!']);
      box.querySelector('.fbx').innerHTML=`<div class="fb ${ok?'ok':'no'}"><h4>${ok?praise:'ليست الإجابة الصحيحة، لا بأس. هذا هو الحل:'}</h4><ol>${q.why.filter(Boolean).map(w=>`<li>${D(autoMath(w))}</li>`).join('')}</ol></div>`;

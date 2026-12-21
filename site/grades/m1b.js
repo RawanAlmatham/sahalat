@@ -9,11 +9,11 @@ chapter(9,'القياس: الأشكال الثنائية والثلاثية ال
 const X=K.X, XF=K.XF;
 function dotSVG(vals){ const lo=Math.min(...vals), hi=Math.max(...vals), sx=34, w=40+(hi-lo)*sx; const cnt={}; let g='';
   vals.forEach(v=>{ cnt[v]=(cnt[v]||0)+1; const cx=20+(v-lo)*sx, cy=118-cnt[v]*16; g+=`<text x="${cx}" y="${cy}" font-size="15" text-anchor="middle" fill="var(--accent)">✕</text>`; });
-  for(let v=lo;v<=hi;v++) g+=`<line x1="${20+(v-lo)*sx}" y1="122" x2="${20+(v-lo)*sx}" y2="128" stroke="var(--text-3)"/><text x="${20+(v-lo)*sx}" y="144" font-size="12" text-anchor="middle">${v}</text>`;
+  for(let v=lo;v<=hi;v++) g+=`<line x1="${20+(v-lo)*sx}" y1="122" x2="${20+(v-lo)*sx}" y2="128" stroke="var(--text-3)"/><text x="${20+(v-lo)*sx}" y="146" font-size="16" text-anchor="middle">${v}</text>`;
   return `<svg class="kfig" viewBox="0 0 ${w} 150" width="${w}" height="150" role="img" aria-label="تمثيل بالنقاط"><line x1="6" y1="125" x2="${w-6}" y2="125" stroke="var(--text-3)"/>${g}</svg>`; }
 function histSVG(labels,vals){ const mx=Math.max(...vals), H=120, bw=56; let g='';
-  vals.forEach((v,i)=>{ const h=v/mx*H, xx=10+i*bw; g+=`<rect x="${xx}" y="${H-h+10}" width="${bw}" height="${h}" fill="var(--accent)" stroke="var(--surface)" stroke-width="2"/><text x="${xx+bw/2}" y="${H-h+4}" font-size="12" text-anchor="middle">${v}</text><text x="${xx+bw/2}" y="${H+28}" font-size="11" text-anchor="middle">${labels[i]}</text>`; });
-  const w=20+vals.length*bw; return `<svg class="kfig" viewBox="0 0 ${w} ${H+36}" width="${w}" height="${H+36}" role="img" aria-label="مدرج تكراري"><line x1="6" y1="${H+10}" x2="${w}" y2="${H+10}" stroke="var(--text-3)"/>${g}</svg>`; }
+  vals.forEach((v,i)=>{ const h=v/mx*H, xx=10+i*bw; g+=`<rect x="${xx}" y="${H-h+10}" width="${bw}" height="${h}" fill="var(--accent)" stroke="var(--surface)" stroke-width="2"/><text x="${xx+bw/2}" y="${H-h+3}" font-size="18" font-weight="600" text-anchor="middle">${v}</text><text x="${xx+bw/2}" y="${H+30}" font-size="14" text-anchor="middle">${labels[i]}</text>`; });
+  const w=20+vals.length*bw; return `<svg class="kfig" viewBox="0 -16 ${w} ${H+54}" width="${w}" height="${H+54}" role="img" aria-label="مدرج تكراري"><line x1="6" y1="${H+10}" x2="${w}" y2="${H+10}" stroke="var(--text-3)"/>${g}</svg>`; }
 
 /* ===== ٥ تطبيقات النسبة المئوية ===== */
 add(5,'النسبة المئوية من عدد',K.percent({types:['of']}));
