@@ -25,4 +25,6 @@ a="let steps=[], i=-1, timer=null, playing=false, hush=null;"
 assert s.count(a)==1; s=s.replace(a,"let steps=[], i=-1, timer=null, playing=false, hush=null;")
 a="const showVoice=()=>{ vnote.hidden=!tts.checked; vnote.textContent=!arVoice?"
 assert s.count(a)==1; s=s.replace(a,"let recOn=false; const showVoice=()=>{ vnote.hidden=!tts.checked; vnote.textContent=recOn?'الصوت: صوت سهالات المسجّل، وما لم يُسجَّل بعد يُقرأ بصوت الجهاز.':!arVoice?")
+a="c.querySelectorAll('br,p,li,div').forEach(b=>b.append('. '));"
+assert s.count(a)==1, 'speechText'; s=s.replace(a,a+" c.querySelectorAll('.ri').forEach(b=>b.append('، '));")
 open(p,'w',encoding='utf-8').write(s); print('applied')
