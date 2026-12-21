@@ -733,7 +733,7 @@ function speechText(el){ const c=el.cloneNode(true); c.querySelectorAll('svg,.sr
     f.replaceWith(big(A)||big(B)?` كسر بسطه ${A}، ومقامه ${B}، `:` ${A} على ${B} `); });
   c.querySelectorAll('sup').forEach(s=>{ const t=s.textContent.trim(); s.replaceWith(/^[2٢]$/.test(t)?' تربيع ':/^[3٣]$/.test(t)?' تكعيب ':' أُس '+t+' '); });
   c.querySelectorAll('sub').forEach(s=>s.replaceWith(' '+s.textContent+' '));
-  c.querySelectorAll('br,p,li,div').forEach(b=>b.append('. '));
+  c.querySelectorAll('br,p,li,div').forEach(b=>b.append('. ')); c.querySelectorAll('.ri').forEach(b=>b.append('، '));
   return speakable(c.textContent); }
 /* say Arabic text sentence by sentence (long utterances get cut or hang on iPhone); calls done once */
 function sayAr(txt,done){ let fin=false, guard=null; const end=()=>{ if(fin) return; fin=true; clearTimeout(guard); done&&done(); };
