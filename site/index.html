@@ -768,7 +768,7 @@ function speechKey(t){ let h1=0xdeadbeef, h2=0x41c6ce57; for(let i=0;i<t.length;
 const speechUrl=t=>{ const k=speechKey(canonSpeech(t)); return REC_DIR+k.slice(0,2)+'/'+k+'.m4a'; };
 let recEl=null;
 /* one shared audio element: the first tap on «تشغيل» unlocks it on iPhone, later sentences reuse it */
-function sayRec(txt,ok,miss,started){ try{ if(!recEl){ recEl=new Audio(); recEl.preload='auto'; } const a=recEl; let done=false;
+function sayRec(txt,ok,miss,started){ try{ if(!recEl){ recEl=new Audio(); recEl.preload='auto'; try{ const w=new SpeechSynthesisUtterance(' '); w.volume=0; speechSynthesis.speak(w); }catch(e){} } const a=recEl; let done=false;
     const fin=f=>{ if(done) return; done=true; a.onended=a.onerror=a.onplaying=null; f&&f(); };
     a.onended=()=>fin(ok); a.onerror=()=>fin(miss); a.onplaying=()=>{ started&&started(); };
     a.src=speechUrl(txt); const p=a.play(); if(p&&p.catch) p.catch(()=>fin(miss));
@@ -793,7 +793,7 @@ function Player(host){
   function stop(){ playing=false; clearTimeout(timer); if(hush){ hush(); hush=null; } try{speechSynthesis.cancel()}catch(e){} bplay.textContent=i>=steps.length-1&&steps.length?'↻ من البداية':'▶ تشغيل'; }
   function advance(){ if(!playing) return; if(i>=steps.length-1){ stop(); return; } i++; render(); scr.lastElementChild&&scr.lastElementChild.scrollIntoView({block:'nearest',behavior:'smooth'});
     const now=scr.lastElementChild; const txt=now?speechText(now):'';
-    if(tts.checked&&txt){ hush=sayRec(txt,()=>{ hush=null; if(playing) timer=setTimeout(advance,450); },()=>{ hush=null; if(playing) device(now,txt); },()=>{ if(!recOn){ recOn=true; showVoice(); } }); if(hush) return; }
+    if(tts.checked&&txt&&steps[i].rec){ hush=sayRec(txt,()=>{ hush=null; if(playing) timer=setTimeout(advance,450); },()=>{ hush=null; if(playing) device(now,txt); },()=>{ if(!recOn){ recOn=true; showVoice(); } }); if(hush) return; }
     device(now,txt); }
   function device(now,txt){
     if(tts.checked&&now&&window.EN_SAY&&now.querySelector('[lang=en]')&&window.EN_SAY(now,()=>{ timer=setTimeout(advance,700); })) return;
@@ -831,11 +831,11 @@ function Viz(host,f){ const v=f(); const N=v.caps.length;
   try{ const io=new IntersectionObserver(es=>{ if(es.some(e=>e.isIntersecting)){ io.disconnect(); play(); } },{threshold:.35}); io.observe(host); }catch(e){ play(); }
 }
 function lessonSteps(l,q){
-  const s=[{h:l.t,title:true}];
+  const s=[{h:l.t,title:true,rec:true}];
   const terms=keyTerms(l.t), used=new Set();
-  l.idea.forEach(t=>s.push({h:kw(t,terms,used)}));
+  l.idea.forEach(t=>s.push({h:kw(t,terms,used),rec:true}));
   const sci=((gradeOf(l.g)||{}).sj||'math')!=='math';
-  s.push({h:'<b>'+(sci?'الخلاصة':'القاعدة')+':</b> <span class="rule-in">'+ruleHTML(l.rule)+'</span>'});
+  s.push({h:'<b>'+(sci?'الخلاصة':'القاعدة')+':</b> <span class="rule-in">'+ruleHTML(l.rule)+'</span>',rec:true});
   s.push({h:'<b>'+(sci?'سؤال':'مثال')+':</b> '+q.q});
   q.why.filter(Boolean).forEach(w=>s.push({h:w}));
   s.push({h:'<b>الإجابة:</b> '+q.opts[q.ans]});
