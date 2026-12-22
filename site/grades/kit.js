@@ -59,9 +59,9 @@ K.compare=(o={})=>W(o,{idea:['لمقارنة عددين: العدد الذي ف�
   return MC(`لنختر الرمز المناسب: ${f(a)} ◯ ${f(b)}`, x(s), O.filter(v=>v!==s).map(x), [`نقارن المنازل من اليسار.`, `${f(a)} ${s} ${f(b)}`], {order:O.map(x)}); }});
 K.order=(o={})=>W(o,{idea:['الترتيب التصاعدي يبدأ من الأصغر إلى الأكبر، والتنازلي من الأكبر إلى الأصغر.','نقارن الأعداد مثنى مثنى، أو نضعها على خط الأعداد.'],rule:'تصاعدي: من الأصغر · تنازلي: من الأكبر',
  gen(){ const n=o.n??3; let a=[]; const dp=o.dec||0; while(a.length<n){ const v=dp?R((o.min??0)*10**dp,(o.max??10)*10**dp)/10**dp:R(o.min??0,o.max??100); if(!a.includes(v)) a.push(v); }
-  const up=Math.random()<.5, s=a.slice().sort((p,q)=>up?p-q:q-p), f=arr=>'<span dir="rtl" style="unicode-bidi:isolate">'+arr.map(v=>x(dp?String(v):fmt(v))).join(' ، ')+'</span>'; /*rtlorder*/
+  const up=Math.random()<.5, s=a.slice().sort((p,q)=>up?p-q:q-p), f=(arr,sep='<span style="font-size:.7em;margin:0 .35em">←</span><wbr>')=>'<span dir="rtl" style="unicode-bidi:isolate">'+arr.map(v=>x(dp?String(v):fmt(v))).join(sep)+'</span>'; /*rtlorder: arrows show that the order starts at the right*/
   const w=[s.slice().reverse(), shuffle(s.slice()), [s[1],s[0],...s.slice(2)]].filter(c=>c.join()!==s.join());
-  return MC(`لنرتّب الأعداد ${up?'تصاعديًا (من الأصغر إلى الأكبر)':'تنازليًا (من الأكبر إلى الأصغر)'}: ${f(a)}`, f(s), w.map(f), [`${up?'أصغر':'أكبر'} عدد هو ${x(dp?String(s[0]):fmt(s[0]))}.`, `الترتيب: ${f(s)}`]); }});
+  return MC(`لنرتّب الأعداد ${up?'تصاعديًا (من الأصغر إلى الأكبر)':'تنازليًا (من الأكبر إلى الأصغر)'}: ${f(a,' ، ')}`, f(s), w.map(v=>f(v)), [`${up?'أصغر':'أكبر'} عدد هو ${x(dp?String(s[0]):fmt(s[0]))}.`, `الترتيب: ${f(s)}`]); }});
 K.beforeAfter=(o={})=>W(o,{idea:['العدد الذي يأتي بعد عدد ما يزيد عليه ١، والذي يأتي قبله ينقص عنه ١.','العدد «بين» عددين يقع في وسطهما على خط الأعداد.'],rule:'بعد = +١ · قبل = −١',
  gen(){ const n=R((o.min??1)+1,(o.max??10)-1), t=R(0,2);
   if(t===0) return MC(`ما العدد الذي يأتي بعد ${X(n)} مباشرة؟`, X(n+1), [X(n-1),X(n+2),X(n)], [`نعدّ: ${X(n)} ثم ${X(n+1)}.`]);
@@ -282,7 +282,7 @@ K.decPlace=(o={})=>W(o,{idea:['المنازل على يمين الفاصلة ا�
   if(!dg||s.split(fs[i]).length>2) return this.gen(); /*uniqdig*/ const nm=['الأجزاء من عشرة','الأجزاء من مئة','الأجزاء من ألف'];
   return MC(`ما قيمة الرقم ${X(dg)} في العدد ${x(s)}؟`, DS(dg/10**(i+1)), [DS(dg/10**(i+2)),DS(dg/10**i),X(dg)].filter(v=>v!==DS(dg/10**(i+1))), [`الرقم ${X(dg)} في منزلة ${nm[i]}.`, DS(dg/10**(i+1))]); }});
 K.decRound=(o={})=>W(o,{idea:['نقرّب الكسر العشري بالطريقة نفسها للأعداد الكلية: ننظر إلى الرقم على يمين منزلة التقريب.','إذا كان ٥ أو أكثر نزيد رقم المنزلة ١، وإلا نُبقيه، ونحذف ما على يمينه.'],rule:'٥ فأكثر ← نزيد',
- gen(){ const p=pick(o.to??[0,1,2]), v=R(100,99999)/1000; const r=+(Math.round(v*10**p)/10**p).toFixed(p); const nm=['أقرب عدد كلي','أقرب جزء من عشرة','أقرب جزء من مئة'][p];
+ gen(){ const p=pick(o.to??[0,1,2]), v=R(100,99999)/1000; const r=+(Math.round(Math.round(v*1000)/10**(3-p))/10**p).toFixed(p); /* v has 3 decimals: round on whole thousandths, because 80.865*100 is 8086.4999… */ const nm=['أقرب عدد كلي','أقرب جزء من عشرة','أقرب جزء من مئة'][p];
   const alt=+(Math.floor(v*10**p)/10**p).toFixed(p), alt2=+(Math.ceil(v*10**p)/10**p).toFixed(p);
   if(+v.toFixed(p+2)===r) return this.gen();
   return MC(`لنقرّب ${x(String(v))} إلى ${nm}.`, x(r.toFixed(p)), [x((r===alt?alt2:alt).toFixed(p)),x(v.toFixed(Math.min(3,p+1))),x((r+10**-p*2).toFixed(p))].filter(s=>s!==x(r.toFixed(p))), [`ننظر إلى الرقم على يمين منزلة التقريب.`, x(r.toFixed(p))]); }});
