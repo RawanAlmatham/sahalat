@@ -745,7 +745,7 @@ function speechText(el){ const c=el.cloneNode(true); c.querySelectorAll('svg,.sr
     f.replaceWith(big(A)||big(B)?` كسر بسطه ${A}، ومقامه ${B}، `:` ${A} على ${B} `); });
   c.querySelectorAll('sup').forEach(s=>{ const t=s.textContent.trim(); s.replaceWith(/^[2٢]$/.test(t)?' تربيع ':/^[3٣]$/.test(t)?' تكعيب ':' أُس '+t+' '); });
   c.querySelectorAll('sub').forEach(s=>s.replaceWith(' '+s.textContent+' '));
-  c.querySelectorAll('br,p,li,div').forEach(b=>b.append('. '));
+  c.querySelectorAll('br,p,li,div').forEach(b=>b.append('. ')); c.querySelectorAll('.ri').forEach(b=>b.append('، '));
   return speakable(c.textContent); }
 /* say Arabic text sentence by sentence (long utterances get cut or hang on iPhone); calls done once */
 function sayAr(txt,done){ let fin=false, guard=null; const end=()=>{ if(fin) return; fin=true; clearTimeout(guard); done&&done(); };
@@ -763,6 +763,22 @@ function sayAr(txt,done){ let fin=false, guard=null; const end=()=>{ if(fin) ret
   setTimeout(next, IOS?60:0);
   return ()=>{ fin=true; clearTimeout(guard); }; }
 
+/* ---------- recorded voice: each explanation sentence is generated once (Gemini TTS, male voice) and stored on our server
+   under audio/v1/<key>.m4a; a sentence without a recording (new random examples) falls back to the device voice ---------- */
+const REC_DIR='/audio/v1/';
+const canonSpeech=t=>String(t).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]).replace(/\s+/g,' ').trim();
+function speechKey(t){ let h1=0xdeadbeef, h2=0x41c6ce57; for(let i=0;i<t.length;i++){ const ch=t.charCodeAt(i); h1=Math.imul(h1^ch,2654435761); h2=Math.imul(h2^ch,1597334677); }
+  h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909); h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);
+  return (h2>>>0).toString(16).padStart(8,'0')+(h1>>>0).toString(16).padStart(8,'0'); }
+const speechUrl=t=>{ const k=speechKey(canonSpeech(t)); return REC_DIR+k.slice(0,2)+'/'+k+'.m4a'; };
+let recEl=null;
+/* one shared audio element: the first tap on «تشغيل» unlocks it on iPhone, later sentences reuse it */
+function sayRec(txt,ok,miss,started){ try{ if(!recEl){ recEl=new Audio(); recEl.preload='auto'; try{ const w=new SpeechSynthesisUtterance(' '); w.volume=0; speechSynthesis.speak(w); }catch(e){} } const a=recEl; let done=false;
+    const fin=f=>{ if(done) return; done=true; a.onended=a.onerror=a.onplaying=null; f&&f(); };
+    a.onended=()=>fin(ok); a.onerror=()=>fin(miss); a.onplaying=()=>{ started&&started(); };
+    a.src=speechUrl(txt); const p=a.play(); if(p&&p.catch) p.catch(()=>fin(miss));
+    return ()=>{ done=true; a.onended=a.onerror=a.onplaying=null; try{ a.pause(); }catch(e){} }; }
+  catch(e){ return null; } }
 /* ---------- player ---------- */
 let ttsOn=false; try{ ttsOn=localStorage.getItem('g8-tts')==='1'; }catch(e){}
 function Player(host){
@@ -771,7 +787,7 @@ function Player(host){
   host.appendChild(el);
   const scr=el.querySelector('.screen'), bar=el.querySelector('.pbar'), bplay=el.querySelector('[data-a=play]'), tts=el.querySelector('input'), vnote=el.querySelector('[data-voice]');
   tts.checked=ttsOn;
-  const showVoice=()=>{ vnote.hidden=!tts.checked; vnote.textContent=!arVoice?'لا يتوفر صوت عربي في هذا المتصفح. لنجرّب متصفح Edge أو Safari، أو نضيف صوتًا عربيًا من إعدادات الجهاز.'
+  let recOn=false; const showVoice=()=>{ vnote.hidden=!tts.checked; vnote.textContent=recOn?'الصوت: صوت سهالات المسجّل، وما لم يُسجَّل بعد يُقرأ بصوت الجهاز.':!arVoice?'لا يتوفر صوت عربي في هذا المتصفح. لنجرّب متصفح Edge أو Safari، أو نضيف صوتًا عربيًا من إعدادات الجهاز.'
     :`الصوت: ${arVoice.name}`+(!voiceIsBasic()?'':IOS?' · لصوت أوضح: الإعدادات ← تسهيلات الاستخدام ← المحتوى المنطوق ← الأصوات ← العربية ← ماجد، ثم تنزيل النسخة «المحسّنة» وإعادة فتح الصفحة.':/Android/i.test(navigator.userAgent)?' · لصوت أوضح: الإعدادات ← تحويل النص إلى كلام ← محرك Google ← تثبيت بيانات الصوت العربية.':' · لصوت أوضح يمكن تجربة متصفح Edge.'); };
   showVoice();
   let steps=[], i=-1, timer=null, playing=false, hush=null;
@@ -782,6 +798,9 @@ function Player(host){
   function stop(){ playing=false; clearTimeout(timer); if(hush){ hush(); hush=null; } try{speechSynthesis.cancel()}catch(e){} bplay.textContent=i>=steps.length-1&&steps.length?'↻ من البداية':'▶ تشغيل'; }
   function advance(){ if(!playing) return; if(i>=steps.length-1){ stop(); return; } i++; render(); scr.lastElementChild&&scr.lastElementChild.scrollIntoView({block:'nearest',behavior:'smooth'});
     const now=scr.lastElementChild; const txt=now?speechText(now):'';
+    if(tts.checked&&txt&&steps[i].rec){ hush=sayRec(txt,()=>{ hush=null; if(playing) timer=setTimeout(advance,450); },()=>{ hush=null; if(playing) device(now,txt); },()=>{ if(!recOn){ recOn=true; showVoice(); } }); if(hush) return; }
+    device(now,txt); }
+  function device(now,txt){
     if(tts.checked&&now&&window.EN_SAY&&now.querySelector('[lang=en]')&&window.EN_SAY(now,()=>{ timer=setTimeout(advance,700); })) return;
     if(tts.checked&&!arVoice) loadVoices();
     if(tts.checked&&arVoice&&txt){ try{ hush=sayAr(txt,()=>{ hush=null; if(playing) timer=setTimeout(advance,600); }); return; }catch(e){} }
@@ -817,11 +836,11 @@ function Viz(host,f){ const v=f(); const N=v.caps.length;
   try{ const io=new IntersectionObserver(es=>{ if(es.some(e=>e.isIntersecting)){ io.disconnect(); play(); } },{threshold:.35}); io.observe(host); }catch(e){ play(); }
 }
 function lessonSteps(l,q){
-  const s=[{h:l.t,title:true}];
+  const s=[{h:l.t,title:true,rec:true}];
   const terms=keyTerms(l.t), used=new Set();
-  l.idea.forEach(t=>s.push({h:kw(t,terms,used)}));
+  l.idea.forEach(t=>s.push({h:kw(t,terms,used),rec:true}));
   const sci=((gradeOf(l.g)||{}).sj||'math')!=='math';
-  s.push({h:'<b>'+(sci?'الخلاصة':'القاعدة')+':</b> <span class="rule-in">'+ruleHTML(l.rule)+'</span>'});
+  s.push({h:'<b>'+(sci?'الخلاصة':'القاعدة')+':</b> <span class="rule-in">'+ruleHTML(l.rule)+'</span>',rec:true});
   s.push({h:'<b>'+(sci?'سؤال':'مثال')+':</b> '+q.q});
   q.why.filter(Boolean).forEach(w=>s.push({h:w}));
   s.push({h:'<b>الإجابة:</b> '+q.opts[q.ans]});
