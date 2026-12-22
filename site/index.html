@@ -742,7 +742,6 @@ function speakable(s){
   s=s.replace(/([<>≤≥=≠≈])\s*(?=(?:أكبر|أصغر|يساوي|لا يساوي|تقريب|يطابق))/g,' الرمز ');
   /* a blank to fill is said as a word, in the language of the sentence around it */
   s=s.replace(/_{2,}/g,(m,o,str)=>{ const after=(str.slice(o+m.length).match(/[A-Za-z\u0621-\u064A]/)||[''])[0], before=(str.slice(0,o).match(/[A-Za-z\u0621-\u064A](?=[^A-Za-z\u0621-\u064A]*$)/)||[''])[0]; return /[A-Za-z]/.test(after||before)?' blank ':' فراغ '; });
-  s=s.replace(/([A-Za-z]\s*)…(?=\s*[A-Za-z])/g,'$1 blank '); /* «What is … like?» */
   SP_SYM.forEach(([a,b])=>{ s=s.replace(a,b); });
   return s.replace(/\(\s*\)/g,' ').replace(/\s+([،,.:؛؟!])/g,'$1').replace(/([،,])\s*[،,]+/g,'$1').replace(/^[\s،,]+/,'').replace(/\s+/g,' ').trim(); }
 function speechText(el){ const c=el.cloneNode(true); c.querySelectorAll('svg,.sr-skip').forEach(s=>s.remove());
