@@ -714,7 +714,7 @@ const voiceIsBasic=()=>!!arVoice&&scoreVoice(arVoice)<40;
 /* turn what is on screen into what a person would say: symbols, fractions, units, powers */
 const SP_N='[0-9٠-٩]', SP_FR={'½':'نصف','⅓':'ثلث','⅔':'ثلثان','¼':'ربع','¾':'ثلاثة أرباع','⅕':'خُمس','⅖':'خُمسان','⅙':'سُدس','⅛':'ثُمن','⅒':'عُشر'};
 const SP_SUP='⁰¹²³⁴⁵⁶⁷⁸⁹', SP_SUB='₀₁₂₃₄₅₆₇₈₉', SP_AD='٠١٢٣٤٥٦٧٨٩';
-const SP_UNIT={'سم':'سنتيمتر','مم':'مليمتر','كم':'كيلومتر','م':'متر','كجم':'كيلوجرام','جم':'جرام','مل':'مليلتر','كم/س':'كيلومتر في الساعة','م/ث':'متر في الثانية'};
+const SP_UNIT={'سم':'سنتيمتر','مم':'مليمتر','كم':'كيلومتر','م':'متر','كجم':'كيلوجرام','جم':'جرام','مل':'مليلتر','كم/س':'كيلومتر في الساعة','م/ث':'متر في الثانية','كم/ث':'كيلومتر في الثانية'};
 let SP_EMO=/[\u2600-\u27BF\u2B00-\u2BFF]|[\uD83C-\uDBFF][\uDC00-\uDFFF]/g; try{ SP_EMO=new RegExp('\\p{Extended_Pictographic}|[\\u{1F1E6}-\\u{1F1FF}\\uFE0F\\u20E3]','gu'); }catch(e){}
 const SP_SYM=[[/≤/g,' أصغر من أو يساوي '],[/≥/g,' أكبر من أو يساوي '],[/≠/g,' لا يساوي '],[/≈/g,' يساوي تقريبًا '],[/≅/g,' يطابق '],[/∼|∽/g,' يشابه '],[/±/g,' زائد أو ناقص '],[/∝/g,' يتناسب مع '],
   [/</g,' أصغر من '],[/>/g,' أكبر من '],[/=/g,' يساوي '],[/×/g,' ضرب '],[/÷/g,' قسمة '],[/\+/g,' زائد '],[/√/g,' الجذر التربيعي لـ '],[/∛/g,' الجذر التكعيبي لـ '],[/°/g,' درجة '],[/∠/g,' الزاوية '],[/⊥/g,' عمودي على '],[/∥/g,' يوازي '],[/∞/g,' ما لا نهاية '],
@@ -725,6 +725,7 @@ function speakable(s){
   s=s.replace(/\|{2,}[| ]*/g,' إشارات العدّ ').replace(/\|([^|]{1,24})\|/g,' القيمة المطلقة لـ $1 ');
   s=s.replace(/([0-9٠-٩]\s*)?([⁰¹²³⁴⁵⁶⁷⁸⁹]+)⁄([0-9٠-٩₀-₉]+)/g,(m,w,a,b)=>(w?w+' و ':' ')+[...a].map(c=>SP_AD[SP_SUP.indexOf(c)]).join('')+' على '+b+' ');
   s=s.replace(/[½⅓⅔¼¾⅕⅖⅙⅛⅒]/g,c=>' '+SP_FR[c]+' ');
+  s=s.replace(/م\/ث²/g,'متر لكل ثانية تربيع');
   s=s.replace(new RegExp('(^|[^\\p{L}])('+Object.keys(SP_UNIT).sort((a,b)=>b.length-a.length).map(u=>u.replace('/','\\/')).join('|')+')([²³]?)(?=$|[^\\p{L}])','gu'),(m,pre,u,p,o,str)=>{
     const before=str.slice(0,o)+pre; if(!/[²³]/.test(p)&&(u==='م'?!new RegExp(SP_N+'\\s+$').test(before):(u.length<3&&!new RegExp(SP_N+'\\s*$').test(before)))) return m;
     return pre+SP_UNIT[u]+(p==='²'?' مربع':p==='³'?' مكعب':''); });
@@ -739,6 +740,8 @@ function speakable(s){
   s=s.replace(new RegExp('('+SP_N+')\\s*[–—]\\s*('+SP_N+')','g'),'$1 إلى $2');
   s=s.replace(/(^|[=(،,:≤≥<>≈]\s*)−\s*/g,'$1 سالب ').replace(/\s−\s/g,' ناقص ').replace(/([0-9٠-٩)²³]|(?:^|[^\p{L}])[^\P{L}و])\s*−\s*(?=[0-9٠-٩\p{L}(])/gu,'$1 ناقص ').replace(/−/g,' سالب ').replace(new RegExp('(^|[\\s(،,])-(?='+SP_N+')','g'),'$1 سالب ').replace(/\s-\s/g,'، ');
   s=s.replace(/([<>≤≥=≠≈])\s*(?=(?:أكبر|أصغر|يساوي|لا يساوي|تقريب|يطابق))/g,' الرمز ');
+  /* a blank to fill is said as a word, in the language of the sentence around it */
+  s=s.replace(/_{2,}/g,(m,o,str)=>{ const after=(str.slice(o+m.length).match(/[A-Za-z\u0621-\u064A]/)||[''])[0], before=(str.slice(0,o).match(/[A-Za-z\u0621-\u064A](?=[^A-Za-z\u0621-\u064A]*$)/)||[''])[0]; return /[A-Za-z]/.test(after||before)?' blank ':' فراغ '; });
   SP_SYM.forEach(([a,b])=>{ s=s.replace(a,b); });
   return s.replace(/\(\s*\)/g,' ').replace(/\s+([،,.:؛؟!])/g,'$1').replace(/([،,])\s*[،,]+/g,'$1').replace(/^[\s،,]+/,'').replace(/\s+/g,' ').trim(); }
 function speechText(el){ const c=el.cloneNode(true); c.querySelectorAll('svg,.sr-skip').forEach(s=>s.remove());
