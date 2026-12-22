@@ -450,6 +450,7 @@ body.is-home nav.side{display:none}
 @media (prefers-reduced-motion:reduce){.lp *,.lp *::before,.lp *::after{animation:none!important}.rv{opacity:1;transform:none;transition:none}}
 @supports not (color:color-mix(in srgb,red 50%,transparent)){:root{--accent-tint:rgba(117,105,173,.13);--hl:rgba(117,105,173,.3);--ok-tint:rgba(63,139,120,.14);--bad-tint:rgba(173,80,80,.13)}}
 html.mrtl .ex{direction:rtl}html.mrtl .ex .sq{display:inline-block;transform:scaleX(-1);margin-right:0;margin-left:-.04em}html.mrtl .ex sup,html.mrtl .ex sub{margin-left:0;margin-right:.06em}
+.vsel{display:inline-flex;gap:4px}.vsel[hidden]{display:none}.vsel button{padding:4px 10px;font-size:.85em}.vsel button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(--accent)}
 </style>
 </head>
 <body>
@@ -765,12 +766,14 @@ function sayAr(txt,done){ let fin=false, guard=null; const end=()=>{ if(fin) ret
 
 /* ---------- recorded voice: each explanation sentence is generated once (Gemini TTS, male voice) and stored on our server
    under audio/v1/<key>.m4a; a sentence without a recording (new random examples) falls back to the device voice ---------- */
-const REC_DIR='/audio/v1/';
+/* two recorded voices: v1 = male (Charon), f1 = female (Kore); the choice is kept on this device */
+let recVoice='v1'; try{ if(localStorage.getItem('g8-voice')==='f1') recVoice='f1'; }catch(e){}
+const recDir=()=>'/audio/'+recVoice+'/';
 const canonSpeech=t=>String(t).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]).replace(/\s+/g,' ').trim();
 function speechKey(t){ let h1=0xdeadbeef, h2=0x41c6ce57; for(let i=0;i<t.length;i++){ const ch=t.charCodeAt(i); h1=Math.imul(h1^ch,2654435761); h2=Math.imul(h2^ch,1597334677); }
   h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909); h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);
   return (h2>>>0).toString(16).padStart(8,'0')+(h1>>>0).toString(16).padStart(8,'0'); }
-const speechUrl=t=>{ const k=speechKey(canonSpeech(t)); return REC_DIR+k.slice(0,2)+'/'+k+'.m4a'; };
+const speechUrl=t=>{ const k=speechKey(canonSpeech(t)); return recDir()+k.slice(0,2)+'/'+k+'.m4a'; };
 let recEl=null;
 /* one shared audio element: the first tap on «تشغيل» unlocks it on iPhone, later sentences reuse it */
 function sayRec(txt,ok,miss,started){ try{ if(!recEl){ recEl=new Audio(); recEl.preload='auto'; try{ const w=new SpeechSynthesisUtterance(' '); w.volume=0; speechSynthesis.speak(w); }catch(e){} } const a=recEl; let done=false;
@@ -783,13 +786,15 @@ function sayRec(txt,ok,miss,started){ try{ if(!recEl){ recEl=new Audio(); recEl.
 let ttsOn=false; try{ ttsOn=localStorage.getItem('g8-tts')==='1'; }catch(e){}
 function Player(host){
   const el=document.createElement('div'); el.className='player';
-  el.innerHTML=`<div class="screen" aria-live="polite"></div><div class="pbar"></div><div class="ctrls"><button type="button" class="primary" data-a="play">▶ تشغيل</button><button type="button" data-a="prev">السابق</button><button type="button" data-a="next">التالي</button><span class="sp"></span><label class="note"><input type="checkbox" id="tts"> قراءة بالصوت</label></div><div class="note" style="padding:0 22px 14px" data-voice></div>`;
+  el.innerHTML=`<div class="screen" aria-live="polite"></div><div class="pbar"></div><div class="ctrls"><button type="button" class="primary" data-a="play">▶ تشغيل</button><button type="button" data-a="prev">السابق</button><button type="button" data-a="next">التالي</button><span class="sp"></span><label class="note"><input type="checkbox" id="tts"> قراءة بالصوت</label><span class="vsel note" role="group" aria-label="الصوت"><button type="button" data-vo="v1">صوت رجالي</button><button type="button" data-vo="f1">صوت نسائي</button></span></div><div class="note" style="padding:0 22px 14px" data-voice></div>`;
   host.appendChild(el);
   const scr=el.querySelector('.screen'), bar=el.querySelector('.pbar'), bplay=el.querySelector('[data-a=play]'), tts=el.querySelector('input'), vnote=el.querySelector('[data-voice]');
   tts.checked=ttsOn;
-  let recOn=false; const showVoice=()=>{ vnote.hidden=!tts.checked; vnote.textContent=recOn?'الصوت: صوت سهالات المسجّل، وما لم يُسجَّل بعد يُقرأ بصوت الجهاز.':!arVoice?'لا يتوفر صوت عربي في هذا المتصفح. لنجرّب متصفح Edge أو Safari، أو نضيف صوتًا عربيًا من إعدادات الجهاز.'
+  let recOn=true; const showVoice=()=>{ vnote.hidden=!tts.checked; vnote.textContent=recOn?'الصوت: صوت سهالات المسجّل، وما لم يُسجَّل بعد يُقرأ بصوت الجهاز.':!arVoice?'لا يتوفر صوت عربي في هذا المتصفح. لنجرّب متصفح Edge أو Safari، أو نضيف صوتًا عربيًا من إعدادات الجهاز.'
     :`الصوت: ${arVoice.name}`+(!voiceIsBasic()?'':IOS?' · لصوت أوضح: الإعدادات ← تسهيلات الاستخدام ← المحتوى المنطوق ← الأصوات ← العربية ← ماجد، ثم تنزيل النسخة «المحسّنة» وإعادة فتح الصفحة.':/Android/i.test(navigator.userAgent)?' · لصوت أوضح: الإعدادات ← تحويل النص إلى كلام ← محرك Google ← تثبيت بيانات الصوت العربية.':' · لصوت أوضح يمكن تجربة متصفح Edge.'); };
-  showVoice();
+  const vsel=el.querySelector('.vsel'); const markV=()=>{ vsel.hidden=!tts.checked; vsel.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.vo===recVoice)); };
+  vsel.onclick=e=>{ const b=e.target.closest('[data-vo]'); if(!b) return; recVoice=b.dataset.vo; try{localStorage.setItem('g8-voice',recVoice)}catch(x){} markV(); };
+  showVoice(); markV();
   let steps=[], i=-1, timer=null, playing=false, hush=null;
   function render(){ scr.innerHTML=''; for(let k=0;k<=i&&k<steps.length;k++){ const d=document.createElement('div'); d.className='stp '+(k===i?'now':'old')+(steps[k].title?' title':''); d.innerHTML=D(autoMath(steps[k].h)); scr.appendChild(d); }
     if(i<0) scr.innerHTML=`<div class="stp title now">${D(steps[0]?steps[0].h:'')}</div>`;
@@ -808,8 +813,8 @@ function Player(host){
   bplay.onclick=()=>{ if(playing){ stop(); return; } if(i>=steps.length-1) i=-1; playing=true; bplay.textContent='⏸ إيقاف'; advance(); };
   el.querySelector('[data-a=next]').onclick=()=>{ stop(); if(i<steps.length-1){i++;render()} };
   el.querySelector('[data-a=prev]').onclick=()=>{ stop(); if(i>0){i--;render()} };
-  tts.onchange=()=>{ ttsOn=tts.checked; try{localStorage.setItem('g8-tts',ttsOn?'1':'0')}catch(e){} loadVoices(); showVoice(); };
-  return { load(s,autoplay){ stop(); steps=s.map(h=>typeof h==='string'?{h}:h); i=-1; render(); if(autoplay) bplay.click(); }, stop };
+  tts.onchange=()=>{ ttsOn=tts.checked; try{localStorage.setItem('g8-tts',ttsOn?'1':'0')}catch(e){} loadVoices(); showVoice(); markV(); };
+  return { busy:()=>playing||i>=0, load(s,autoplay){ stop(); steps=s.map(h=>typeof h==='string'?{h}:h); i=-1; render(); if(autoplay) bplay.click(); }, stop };
 }
 const STOP=new Set(['و','في','على','من','إلى','مع','عن','بين','أو','ثم','حتى','و','لـ','بـ','كـ','ذات','غير','نوع','أنواع','حل','حساب','استعمال','إيجاد','كتابة','مسائل']);
 function keyTerms(t){ return String(t).replace(/[()٠-٩0-9:،,\-–]/g,' ').split(/\s+/).map(w=>w.replace(/^و(?=ال)/,'').replace(/^ال/,'').replace(/ة$/,'')).filter(w=>w.length>=3&&!STOP.has(w)&&!STOP.has('ال'+w)); }
@@ -835,15 +840,17 @@ function Viz(host,f){ const v=f(); const N=v.caps.length;
   show(-1); dots.forEach(d=>d.classList.remove('d'));
   try{ const io=new IntersectionObserver(es=>{ if(es.some(e=>e.isIntersecting)){ io.disconnect(); play(); } },{threshold:.35}); io.observe(host); }catch(e){ play(); }
 }
+const EXP={}; const exPool=g=>EXP[g]||(EXP[g]=fetch('/examples/'+g+'.json').then(r=>r.ok?r.json():null).catch(()=>null));
 function lessonSteps(l,q){
   const s=[{h:l.t,title:true,rec:true}];
   const terms=keyTerms(l.t), used=new Set();
   l.idea.forEach(t=>s.push({h:kw(t,terms,used),rec:true}));
   const sci=((gradeOf(l.g)||{}).sj||'math')!=='math';
   s.push({h:'<b>'+(sci?'الخلاصة':'القاعدة')+':</b> <span class="rule-in">'+ruleHTML(l.rule)+'</span>',rec:true});
-  s.push({h:'<b>'+(sci?'سؤال':'مثال')+':</b> '+q.q});
-  q.why.filter(Boolean).forEach(w=>s.push({h:w}));
-  s.push({h:'<b>الإجابة:</b> '+q.opts[q.ans]});
+  const r=!!q.rec; /* examples from the fixed pool have recordings */
+  s.push({h:'<b>'+(sci?'سؤال':'مثال')+':</b> '+q.q,rec:r});
+  q.why.filter(Boolean).forEach(w=>s.push({h:w,rec:r}));
+  s.push({h:'<b>الإجابة:</b> '+q.opts[q.ans],rec:r});
   return s;
 }
 
@@ -1051,9 +1058,12 @@ function lesson(l){
   </div>`;
   if(vizOf(l)) Viz(document.getElementById('vz'),vizOf(l));
   const pl=Player(document.getElementById('pl')); activePlayer=pl;
-  let curSteps=lessonSteps(l,l.gen()); pl.load(curSteps);
+  /* 5 fixed examples per lesson (recorded in the same voice); «مثال جديد» cycles them. Lessons without a pool use a random example */
+  let pool=null, pk=0; const exq=()=>pool?Object.assign({rec:true},pool[pk++%pool.length]):l.gen();
+  let curSteps=lessonSteps(l,exq()); pl.load(curSteps);
+  exPool(l.g).then(p=>{ const a=p&&p[l.id]; if(!a||!a.length||activePlayer!==pl||pl.busy()) return; pool=a.map(x=>({q:x.q,why:x.w||[],opts:[x.a],ans:0})); pk=Math.floor(Math.random()*pool.length); curSteps=lessonSteps(l,exq()); pl.load(curSteps); });
   document.getElementById('samevid').onclick=()=>pl.load(curSteps,true);
-  document.getElementById('newvid').onclick=()=>{ curSteps=lessonSteps(l,l.gen()); pl.load(curSteps,true); };
+  document.getElementById('newvid').onclick=()=>{ curSteps=lessonSteps(l,exq()); pl.load(curSteps,true); };
   practice(l,document.getElementById('practice'),pl);
 }
 /* no repeated questions: a question = its text + its correct answer */
