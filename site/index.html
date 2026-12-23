@@ -557,7 +557,7 @@ BASE.push(['scs1','الصف الأول الثانوي','المرحلة الثا�
 [['s1','الأول',1],['s2','الثاني',2],['s3','الثالث',3]].forEach(([g,n,k])=>BASE.push(['en'+g,'الصف '+n+' الثانوي','المرحلة الثانوية','Mega Goal '+k,'en']));
 [['p1','الأول','الابتدائي','لغتي'],['p2','الثاني','الابتدائي','لغتي'],['p3','الثالث','الابتدائي','لغتي'],['p4','الرابع','الابتدائي','لغتي الجميلة'],['p5','الخامس','الابتدائي','لغتي الجميلة'],['p6','السادس','الابتدائي','لغتي الجميلة'],['m1','الأول','المتوسط','لغتي الخالدة'],['m2','الثاني','المتوسط','لغتي الخالدة'],['m3','الثالث','المتوسط','لغتي الخالدة'],['s1','الأول','الثانوي','الكفايات اللغوية'],['s2','الثاني','الثانوي','اللغة العربية'],['s3','الثالث','الثانوي','اللغة العربية']].forEach(([g,n,st,bk])=>BASE.push(['ar'+g,'الصف '+n+' '+st,'المرحلة '+(st==='الابتدائي'?'الابتدائية':st==='المتوسط'?'المتوسطة':'الثانوية'),bk,'ar']));
 /* الدراسات الاجتماعية: ids are 'so'+grade (som2 = term 1, som2b = term 2); add a grade's row here once its lessons are ready */
-[['p4','الرابع','الابتدائي'],['p5','الخامس','الابتدائي'],['p6','السادس','الابتدائي'],['m1','الأول','المتوسط'],['m2','الثاني','المتوسط']].forEach(([g,n,st])=>BASE.push(['so'+g,'الصف '+n+' '+st,'المرحلة '+(st==='الابتدائي'?'الابتدائية':st==='المتوسط'?'المتوسطة':'الثانوية'),'الدراسات الاجتماعية','so']));
+[['p4','الرابع','الابتدائي'],['p5','الخامس','الابتدائي'],['p6','السادس','الابتدائي'],['m1','الأول','المتوسط'],['m2','الثاني','المتوسط'],['m3','الثالث','المتوسط']].forEach(([g,n,st])=>BASE.push(['so'+g,'الصف '+n+' '+st,'المرحلة '+(st==='الابتدائي'?'الابتدائية':st==='المتوسط'?'المتوسطة':'الثانوية'),'الدراسات الاجتماعية','so']));
 const subjOf=b=>b[4]||'math', subjName=k=>(SUBJ.find(S=>S.k===k)||SUBJ[0]).n;
 let curSubj=null; try{ curSubj=localStorage.getItem('g8-subj'); }catch(e){} if(!SUBJ.some(S=>S.k===curSubj)) curSubj='math';
 function setSubj(k){ curSubj=k; try{localStorage.setItem('g8-subj',k)}catch(e){} }
@@ -651,6 +651,8 @@ function MORE(id,rows,mk){ const l=L.find(x=>x.id===id); if(!l){ console.warn('M
 <script src="grades/som1b.js"></script>
 <script src="grades/som2.js"></script>
 <script src="grades/som2b.js"></script>
+<script src="grades/som3.js"></script>
+<script src="grades/som3b.js"></script>
 <script src="grades/viz-soc.js"></script>
 <script src="grades/en-kit.js"></script>
 <script src="grades/enm2.js"></script>
