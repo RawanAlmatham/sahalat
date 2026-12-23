@@ -7,7 +7,7 @@ const LIFE=[['early bird','من يستيقظ مبكرًا'],['routine','روتي
 const INTR=[['chess','الشطرنج'],['robotics','الروبوتات'],['calligraphy','الخط العربي'],['astronomy','علم الفلك'],['pottery','صناعة الفخار'],['volunteering','العمل التطوعي'],['podcast','بودكاست'],['club','نادٍ']];
 const PROF=[['pharmacist','صيدلي'],['accountant','محاسب'],['translator','مترجم'],['electrician','كهربائي'],['carpenter','نجار'],['surgeon','جرّاح'],['lawyer','محامٍ'],['police officer','شرطي']];
 const gEnjoy=()=>{ const v=rnd(['play chess','build robots','read about space','make pottery','help people','record podcasts']), i=v.indexOf(' '), ing=window.ENG.ING(v.slice(0,i))+v.slice(i), s=rnd(['I enjoy','She is good at','He is interested in','We love']);
-  return Q(F(`${s} ___.`,`نكمل بـ {${v}}:`),ing,[v,'to '+v,v.slice(0,i)+'s'+v.slice(i)],['بعد {enjoy / love} وبعد حرف الجر ({at, in}) نستعمل الفعل مع {ing}.']); };
+  return Q(F(`${s} ___.`,`نكمل بـ {${v}}:`),ing,[v,'to '+(s==='We love'?ing:v),v.slice(0,i)+'s'+v.slice(i)],['بعد {enjoy / love} وبعد حرف الجر ({at, in}) نستعمل الفعل مع {ing}.']); };
 const gWho=()=>{ const [j,a]=rnd(PROF), def={pharmacist:'gives you medicine',accountant:'works with money and numbers',translator:'changes words into another language',electrician:'fixes lights and wires',carpenter:'makes things from wood',surgeon:'operates on patients',lawyer:'helps people in court','police officer':'keeps people safe'}[j];
   return Q(F(`${/^[aeiou]/.test(j)?'An':'A'} ${j} is a person ___ ${def}.`),'who',['which','where','what'],['نصف الشخص بـ {who}.',`{${j}} = ${a}`]); };
 
