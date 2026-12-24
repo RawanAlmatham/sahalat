@@ -2,7 +2,7 @@
 (function(){
 'use strict';
 var API='/api/report';
-var last=null; // السؤال المُبلَّغ عنه: {q, opts, ans, chosen}
+var last=null; // السؤال المُبلَّغ عنه: {q, opts, ans, chosen, why}
 
 function txt(h){ var d=document.createElement('div'); d.innerHTML=String(h==null?'':h);
   [].forEach.call(d.querySelectorAll('.fr'),function(f){ if(f.children.length===2) f.textContent='('+f.children[0].textContent+'/'+f.children[1].textContent+')'; });
@@ -28,6 +28,10 @@ css.textContent=[
 '#rp .f{display:block;font-weight:600;font-size:15px;margin:4px 0 6px}',
 '#rp textarea,#rp input[type=text]{width:100%;box-sizing:border-box;font:inherit;font-size:15px;color:var(--text);background:var(--surface);border:1px solid var(--faint);border-radius:12px;padding:10px 12px}',
 '#rp textarea{min-height:96px;resize:vertical}',
+'#rp .chk{background:var(--fill);border-radius:12px;padding:12px 14px;margin:12px 0;line-height:1.8}',
+'#rp .chk .q{font-size:17px;margin:0 0 8px}#rp .chk p{margin:0}#rp .chk .good{color:var(--ok);font-weight:600}#rp .chk .bad{color:var(--bad);font-weight:600}',
+'#rp .chk .v{display:inline-block}',
+'#rp .chk h3{font-size:15px;margin:0 0 4px}#rp .chk ol{margin:0;padding-inline-start:22px;line-height:1.9}',
 '#rp .hint{font-size:12.5px;color:var(--text-3);margin:4px 0 12px}',
 '#rp .row{display:flex;gap:8px;justify-content:flex-start;flex-wrap:wrap;margin-top:6px}',
 '#rp .msg{margin:8px 0 0;font-size:14px;min-height:1em}',
@@ -46,7 +50,7 @@ function grab(qa){
   var q=qa.querySelector('.q'); if(!q) return null;
   var bs=[].slice.call(qa.querySelectorAll('.opts button')), ok=qa.querySelector('.opts button.ok'), no=qa.querySelector('.opts button.no');
   var answered=bs.some(function(x){return x.disabled;});
-  return {q:q.innerHTML, opts:bs.map(function(x){return x.innerHTML;}), ans:answered&&ok?bs.indexOf(ok):null, chosen:no?bs.indexOf(no):(answered&&ok?bs.indexOf(ok):null)};
+  return {q:q.innerHTML, opts:bs.map(function(x){return x.innerHTML;}), ans:answered&&ok?bs.indexOf(ok):null, chosen:no?bs.indexOf(no):(answered&&ok?bs.indexOf(ok):null), why:(qa.querySelector('.fb ol')||{}).innerHTML||''};
 }
 function decorate(){
   var story=document.getElementById('story');
@@ -56,7 +60,7 @@ function decorate(){
   [].forEach.call(document.querySelectorAll('#main .qa'),function(qa){
     if(!qa.querySelector('.q')||qa.querySelector('.rp-q')) return;
     var w=document.createElement('div'); w.className='rp-q'; w.innerHTML='<button type="button">⚑ في هذا السؤال خطأ؟</button>';
-    w.firstChild.onclick=function(){ last=grab(qa); open('question'); }; qa.appendChild(w);
+    w.firstChild.onclick=function(){ last=grab(qa); openCheck(); }; qa.appendChild(w);
   });
 }
 var mainEl=document.getElementById('main');
@@ -114,14 +118,17 @@ function openFeedback(){
     };
   });
 }
+var offKey=null; // مستمع Escape للنافذة الحالية، يُزال عند إغلاقها أو الانتقال إلى نافذة أخرى
 function show(f,wire){
+  if(offKey) offKey();
   scrim.hidden=false; requestAnimationFrame(function(){ scrim.classList.add('on'); });
   var onKey=function(e){ if(e.key==='Escape') close(); };
-  var close=function(){ scrim.classList.remove('on'); setTimeout(function(){ scrim.hidden=true; },250); document.removeEventListener('keydown',onKey); };
+  var close=function(){ scrim.classList.remove('on'); setTimeout(function(){ scrim.hidden=true; },250); if(offKey) offKey(); };
   document.addEventListener('keydown',onKey);
+  offKey=function(){ document.removeEventListener('keydown',onKey); offKey=null; };
   scrim.onclick=function(e){ if(e.target===scrim) close(); };
   f.querySelector('#rp-x').onclick=close;
-  setTimeout(function(){ f.querySelector('#rp-d').focus(); },60);
+  setTimeout(function(){ var t=f.querySelector('#rp-d')||f.querySelector('#rp-x'); if(t) t.focus({preventScroll:!f.querySelector('#rp-d')}); },60);
   wire(close);
 }
 function send(f,msg,data,okHTML,close){
@@ -134,6 +141,25 @@ function send(f,msg,data,okHTML,close){
     msg.textContent=(String(err.message)==='429')?'وصلنا منك رسائل كثيرة قبل قليل، جرّب بعد دقائق.':'تعذّر الإرسال الآن، تأكد من الاتصال وحاول مرة ثانية.'; });
 }
 
+/* ---------- قبل البلاغ عن سؤال: نعرض شرح الحل أولًا، فكثير من البلاغات كانت على إجابات صحيحة ---------- */
+function openCheck(){
+  if(!last) return open('page');
+  var answered=last.ans!=null, right=answered&&last.chosen===last.ans;
+  if(!scrim){ scrim=document.createElement('div'); scrim.id='rp'; scrim.className='scrim'; scrim.hidden=true; document.body.appendChild(scrim); }
+  scrim.setAttribute('dir','rtl'); scrim.setAttribute('lang','ar');
+  scrim.innerHTML='<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="rp-t">'+(answered?
+    '<h2 id="rp-t">نراجع الحل أولًا</h2><p style="margin:0;color:var(--text-2)">'+(right?'إجابتك صحيحة. هذا ملخص السؤال:':'قبل إرسال البلاغ، هذا شرح الحل خطوة بخطوة:')+'</p>'+
+    '<div class="chk"><div class="q">'+last.q+'</div>'+
+      (right||last.chosen==null?'':'<p><span class="bad">إجابتك:</span> <span class="v">'+last.opts[last.chosen]+'</span></p>')+
+      '<p><span class="good">الإجابة الصحيحة:</span> <span class="v">'+last.opts[last.ans]+'</span></p></div>'+
+    (last.why?'<div class="chk"><h3>شرح الحل</h3><ol>'+last.why+'</ol></div>':'')+
+    '<div class="row"><button type="button" class="primary" id="rp-x">فهمت الحل</button><button type="button" id="rp-go">ما زلت أرى خطأ</button></div>'
+   :'<h2 id="rp-t">شرح الحل يظهر بعد الإجابة</h2><p style="margin:0;color:var(--text-2)">اختيار أي إجابة يُظهر الحل مشروحًا خطوة بخطوة. وإذا بقي في السؤال خطأ بعدها، يسعدنا استقبال البلاغ.</p>'+
+    '<div class="row"><button type="button" class="primary" id="rp-x">العودة إلى السؤال</button><button type="button" id="rp-go">الخطأ في نص السؤال</button></div>')+'</div>';
+  var f=scrim.querySelector('.sheet');
+  show(f,function(){ f.querySelector('#rp-go').onclick=function(){ open('question'); }; });
+}
+
 function open(mode){
   if(mode==='feedback') return openFeedback();
   var withQ=(mode==='question')&&last;
@@ -144,7 +170,7 @@ function open(mode){
    '<h2 id="rp-t">بلّغ عن مشكلة</h2><p style="margin:0;color:var(--text-2)">شكرًا لك، ملاحظتك تساعدنا نحسّن سهالات للجميع. عندك رأي أو اقتراح عام؟ <a href="#" id="rp-fb">شاركنا ملاحظتك</a></p>'+
    '<div class="ctx"><b>الصفحة:</b> '+esc([c.where,c.page].filter(Boolean).join(' · ')||'الرئيسية')+
      (c.question?'<br><b>السؤال:</b> '+esc(c.question)+(c.correct?'<br><b>الإجابة المعتمدة:</b> '+esc(c.correct):''):'')+'</div>'+
-   '<fieldset><legend>نوع المشكلة</legend>'+KINDS.map(function(k,i){ return '<label><input type="radio" name="kind" value="'+k[0]+'"'+((withQ?i===0:i===2)?' checked':'')+'> '+k[1]+'</label>'; }).join('')+'</fieldset>'+
+   '<fieldset><legend>نوع المشكلة</legend>'+KINDS.map(function(k,i){ return '<label><input type="radio" name="kind" value="'+k[0]+'"'+(i===(withQ?(last.ans!=null?0:1):2)?' checked':'')+'> '+k[1]+'</label>'; }).join('')+'</fieldset>'+
    '<label class="f" for="rp-d">وش المشكلة؟</label><textarea id="rp-d" name="desc" maxlength="2000" placeholder="اكتب باختصار ما لاحظته، مثلًا: الإجابة الصحيحة هي كذا لأن…"></textarea>'+
    '<label class="f" for="rp-c" style="margin-top:10px">وسيلة تواصل <span style="font-weight:400;color:var(--text-3)">(اختياري)</span></label><input type="text" id="rp-c" name="contact" maxlength="200" autocomplete="email" placeholder="بريد أو رقم، إذا ودّك نرد عليك">'+
    '<p class="hint">يُرسل مع البلاغ تلقائيًا: اسم الدرس والسؤال الظاهر ونوع الجهاز، ولا نجمع أي بيانات شخصية أخرى.</p>'+
@@ -155,7 +181,7 @@ function open(mode){
   show(f,function(close){
     f.onsubmit=function(e){ e.preventDefault();
       var d=f.desc.value.trim(), kind=(f.querySelector('input[name=kind]:checked')||{}).value||'other';
-      if(d.length<3&&!(withQ&&kind==='answer')){ msg.className='msg no'; msg.textContent='اكتب وصفًا قصيرًا للمشكلة لو سمحت.'; f.desc.focus(); return; }
+      if(d.length<3){ msg.className='msg no'; msg.textContent=withQ?'اكتب باختصار وين الخطأ، حتى نقدر نصلحه.':'اكتب وصفًا قصيرًا للمشكلة لو سمحت.'; f.desc.focus(); return; }
       send(f,msg,{kind:kind, desc:d, contact:f.contact.value.trim(), website:f.website.value, ctx:c},
         '<h2>وصلنا بلاغك، شكرًا لك</h2><p>سنراجعه ونصلحه بإذن الله في أقرب وقت.</p>',close);
     };
