@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>سهالات · نسهّل الفهم خطوة بخطوة</title>
-<meta name="description" content="سهالات: منصة تعليمية مجانية، وقف لوجه الله، تسهّل الفهم خطوة بخطوة لكل من يحب يتعلم. الرياضيات والعلوم ولغتي واللغة الإنجليزية، وفق مناهج وزارة التعليم.">
+<meta name="description" content="سهالات: منصة تعليمية مجانية، وقف لوجه الله، تسهّل الفهم خطوة بخطوة لكل من يحب يتعلم. الرياضيات والعلوم ولغتي واللغة الإنجليزية والدراسات الاجتماعية، وفق مناهج وزارة التعليم.">
 <meta property="og:title" content="سهالات">
 <meta property="og:description" content="منصة تعليمية مجانية تسهّل الفهم خطوة بخطوة، مهما كان عمرك أو مادتك.">
 <meta property="og:url" content="https://sahalat.education/">
@@ -154,7 +154,8 @@ a.chip{text-decoration:none}a.chip:hover{background:color-mix(in srgb,var(--acce
 .lp-top h2 em{font-style:normal;color:var(--accent);position:relative;white-space:nowrap}
 .lp-top h2 em::after{content:"";position:absolute;inset-inline:0;bottom:.06em;height:.14em;border-radius:9px;background:var(--accent);opacity:.22;transform-origin:right;animation:lpLine 1.2s .5s var(--ease) both}
 .lp-top .lead{margin:0 auto;color:var(--text-2);font-size:clamp(17px,2.6vw,20px);line-height:1.75;max-width:54ch}
-.subjs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,2vw,20px)}
+.subjs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(12px,1.4vw,18px)}
+@media (min-width:981px){.subjs:not(.mini):not(.trk) .sj{padding:20px 18px}.subjs:not(.mini):not(.trk) .sj b{font-size:22px}}
 .sj{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-height:280px;padding:clamp(18px,2.4vw,26px);border-radius:var(--r-hero);text-decoration:none;color:var(--text);background:linear-gradient(170deg,color-mix(in srgb,var(--sc) 12%,var(--surface)) 0%,var(--surface) 62%);box-shadow:var(--sh-panel),inset 0 0 0 1px color-mix(in srgb,var(--sc) 14%,transparent);overflow:hidden;transition:transform .45s var(--ease),box-shadow .45s var(--ease)}
 .sj:hover{transform:translateY(-6px);box-shadow:var(--sh-lift),0 24px 50px -20px color-mix(in srgb,var(--sc-l) 45%,transparent),inset 0 0 0 1px color-mix(in srgb,var(--sc) 26%,transparent)}
 .sj:active{transform:translateY(-2px) scale(.985)}
@@ -170,15 +171,16 @@ a.chip{text-decoration:none}a.chip:hover{background:color-mix(in srgb,var(--acce
 .sj-meta .go{width:34px;height:34px;flex:none;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--sc) 14%,transparent);color:var(--sc);font-size:17px;transition:transform .45s var(--ease),background .3s}
 .sj:hover .sj-meta .go{transform:translateX(-4px);background:var(--sc);color:var(--on-accent)}
 .sj-soon{display:inline-block;padding:3px 11px;border-radius:var(--r-pill);background:color-mix(in srgb,var(--sc) 14%,transparent);color:var(--sc)}
-@media (max-width:980px){.subjs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:980px){.subjs{grid-template-columns:repeat(2,minmax(0,1fr))}.subjs:not(.mini):not(.trk) .sj:last-child:nth-child(odd){grid-column:1/-1}}
 @media (max-width:560px){.sj{min-height:236px;padding:16px;border-radius:22px}.sj b{margin-top:14px}.sj small{font-size:13.5px}.sj-meta{font-size:12.5px}.sj-meta .go{width:30px;height:30px}}
-.subjs.mini{grid-template-columns:repeat(3,minmax(0,1fr))}
+.subjs.mini{grid-template-columns:repeat(2,minmax(0,1fr))}
 .subjs.mini .sj{min-height:0;flex-direction:row;align-items:center;gap:14px;padding:14px 16px;border-radius:var(--r-panel)}
 .subjs.mini .sj-ic{width:54px;margin:0;border-radius:30%}
 .subjs.mini .sj b{margin:0;font-size:18px}.subjs.mini .sj small{font-size:13px}
 @media (max-width:760px){.subjs.mini{grid-template-columns:1fr}}
 /* secondary science branches (physics, chemistry …) */
 .trk-h{margin:clamp(20px,3vw,30px) 0 12px;font-size:17px;font-weight:700;color:var(--text);text-align:start}
+@media (max-width:980px){.lp-top2 .subjs:not(.trk) .sj:last-child:nth-child(odd){flex-flow:row wrap;align-items:center;gap:4px 14px}.lp-top2 .subjs:not(.trk) .sj:last-child:nth-child(odd) b{margin-top:0}.lp-top2 .subjs:not(.trk) .sj:last-child:nth-child(odd) .sj-ic{margin:0}}
 .subjs.trk{margin-top:0;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
 .lp-top2 .subjs.trk .sj{padding:14px 16px;gap:14px}.lp-top2 .subjs.trk .sj-ic{width:54px}.lp-top2 .subjs.trk .sj b{margin:0;font-size:18px}.subjs.trk .sj small,.lp-top2 .subjs.trk .sj small{display:block;margin:0}
 @media (max-width:760px){.subjs.trk{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.subjs.trk .sj,.lp-top2 .subjs.trk .sj{padding:12px;gap:10px}.subjs.trk .sj-ic,.lp-top2 .subjs.trk .sj-ic{width:42px}.subjs.trk .sj b,.lp-top2 .subjs.trk .sj b{font-size:15.5px}}
@@ -546,7 +548,7 @@ const BASE=[
  ['s1','الصف الأول الثانوي','المرحلة الثانوية','الرياضيات ١ · السنة الأولى المشتركة'],['s2','الصف الثاني الثانوي','المرحلة الثانوية','الرياضيات ٢ · المسارات'],['s3','الصف الثالث الثانوي','المرحلة الثانوية','الرياضيات ٣ · المسارات']];
 BASE.forEach(b=>b[4]='math');
 /* subjects: each grade row in BASE carries its subject in b[4]; science ids are 'sc'+grade (scm2 = science, 2nd intermediate, term 1; scm2b = term 2) */
-const SUBJ=[{k:'math',n:'الرياضيات',p:'math'},{k:'sci',n:'العلوم',p:'science'},{k:'ar',n:'لغتي',p:'arabic'},{k:'en',n:'اللغة الإنجليزية',p:'english'}];
+const SUBJ=[{k:'math',n:'الرياضيات',p:'math'},{k:'sci',n:'العلوم',p:'science'},{k:'ar',n:'لغتي',p:'arabic'},{k:'en',n:'اللغة الإنجليزية',p:'english'},{k:'so',n:'الدراسات الاجتماعية',p:'social'}];
 [['p1','الأول'],['p2','الثاني'],['p3','الثالث'],['p4','الرابع'],['p5','الخامس'],['p6','السادس']].forEach(([g,n])=>BASE.push(['sc'+g,'الصف '+n+' الابتدائي','المرحلة الابتدائية','العلوم','sci']));
 [['m1','الأول'],['m2','الثاني'],['m3','الثالث']].forEach(([g,n])=>BASE.push(['sc'+g,'الصف '+n+' المتوسط','المرحلة المتوسطة','العلوم','sci']));
 BASE.push(['scs1','الصف الأول الثانوي','المرحلة الثانوية','العلوم · الأحياء والكيمياء والفيزياء وعلم البيئة','sci'],['scs2','الصف الثاني الثانوي','المرحلة الثانوية','العلوم · الكيمياء والأحياء والفيزياء','sci'],['scs3','الصف الثالث الثانوي','المرحلة الثانوية','العلوم · الفيزياء والكيمياء وعلوم الأرض والفضاء','sci']);
@@ -554,6 +556,8 @@ BASE.push(['scs1','الصف الأول الثانوي','المرحلة الثا�
 [['m1','الأول',1],['m2','الثاني',2],['m3','الثالث',3]].forEach(([g,n,k])=>BASE.push(['en'+g,'الصف '+n+' المتوسط','المرحلة المتوسطة','Super Goal '+k,'en']));
 [['s1','الأول',1],['s2','الثاني',2],['s3','الثالث',3]].forEach(([g,n,k])=>BASE.push(['en'+g,'الصف '+n+' الثانوي','المرحلة الثانوية','Mega Goal '+k,'en']));
 [['p1','الأول','الابتدائي','لغتي'],['p2','الثاني','الابتدائي','لغتي'],['p3','الثالث','الابتدائي','لغتي'],['p4','الرابع','الابتدائي','لغتي الجميلة'],['p5','الخامس','الابتدائي','لغتي الجميلة'],['p6','السادس','الابتدائي','لغتي الجميلة'],['m1','الأول','المتوسط','لغتي الخالدة'],['m2','الثاني','المتوسط','لغتي الخالدة'],['m3','الثالث','المتوسط','لغتي الخالدة'],['s1','الأول','الثانوي','الكفايات اللغوية'],['s2','الثاني','الثانوي','اللغة العربية'],['s3','الثالث','الثانوي','اللغة العربية']].forEach(([g,n,st,bk])=>BASE.push(['ar'+g,'الصف '+n+' '+st,'المرحلة '+(st==='الابتدائي'?'الابتدائية':st==='المتوسط'?'المتوسطة':'الثانوية'),bk,'ar']));
+/* الدراسات الاجتماعية: ids are 'so'+grade (som2 = term 1, som2b = term 2); add a grade's row here once its lessons are ready */
+[['p4','الرابع','الابتدائي'],['p5','الخامس','الابتدائي'],['p6','السادس','الابتدائي'],['m1','الأول','المتوسط'],['m2','الثاني','المتوسط'],['m3','الثالث','المتوسط'],['s1','الأول','الثانوي']].forEach(([g,n,st])=>BASE.push(['so'+g,'الصف '+n+' '+st,'المرحلة '+(st==='الابتدائي'?'الابتدائية':st==='المتوسط'?'المتوسطة':'الثانوية'),'الدراسات الاجتماعية','so']));
 const subjOf=b=>b[4]||'math', subjName=k=>(SUBJ.find(S=>S.k===k)||SUBJ[0]).n;
 let curSubj=null; try{ curSubj=localStorage.getItem('g8-subj'); }catch(e){} if(!SUBJ.some(S=>S.k===curSubj)) curSubj='math';
 function setSubj(k){ curSubj=k; try{localStorage.setItem('g8-subj',k)}catch(e){} }
@@ -561,6 +565,8 @@ const STAGES=['المرحلة الابتدائية','المرحلة المتوس
 const TERMS=['الفصل الدراسي الأول','الفصل الدراسي الثاني','الفصل الدراسي الثالث'], TSUF=['','b','c'];
 /* each (grade, term) is one "book": id m1 = term 1, m1b = term 2, m1c = term 3 */
 const GRADES=[]; BASE.forEach(([id,t,st,book,sj])=>TERMS.forEach((tn,i)=>GRADES.push({id:id+TSUF[i],base:id,term:i+1,tn,t,st,book,sj:sj||'math'})));
+/* one-part books: the social studies book of 1st secondary is not split into two terms */
+GRADES.splice(0,GRADES.length,...GRADES.filter(G=>G.base!=='sos1'||G.term===1)); Object.assign(GRADES.find(G=>G.id==='sos1'),{tn:'الكتاب كاملًا',chip:'الكتاب كاملًا'});
 const CH=[], L=[]; let curG=null;
 function grade(g){ curG=g; }
 function chapter(n,t,s){ CH.push({g:curG,n,t,s}); }
@@ -636,6 +642,21 @@ function MORE(id,rows,mk){ const l=L.find(x=>x.id===id); if(!l){ console.warn('M
 <script src="grades/scs3.js"></script>
 <script src="grades/scs3b.js"></script>
 <script src="grades/viz-sci.js"></script>
+<script src="grades/so-kit.js"></script>
+<script src="grades/sop4.js"></script>
+<script src="grades/sop4b.js"></script>
+<script src="grades/sop5.js"></script>
+<script src="grades/sop5b.js"></script>
+<script src="grades/sop6.js"></script>
+<script src="grades/sop6b.js"></script>
+<script src="grades/som1.js"></script>
+<script src="grades/som1b.js"></script>
+<script src="grades/som2.js"></script>
+<script src="grades/som2b.js"></script>
+<script src="grades/som3.js"></script>
+<script src="grades/som3b.js"></script>
+<script src="grades/sos1.js"></script>
+<script src="grades/viz-soc.js"></script>
 <script src="grades/en-kit.js"></script>
 <script src="grades/enm2.js"></script>
 <script src="grades/enm2b.js"></script>
@@ -859,7 +880,7 @@ function buildNav(cur){
   const nb=document.getElementById('navbody'), g=curGrade&&ready(curGrade)?curGrade:null;
   let h=`<a class="home" href="#home">الصفحة الرئيسية</a>`;
   if(g){ const G=gradeOf(g); h+=`<a class="home gsw" href="#g-${g}"><span class="cn">${subjName(G.sj)} · ${G.tn}</span>${G.t}</a>`+chsOf(g).map(c=>{ const ls=lsOf(g,c.n), m=ls.filter(l=>mastered(l.id)).length, open=(cur&&cur.startsWith(`${g}-${c.n}-`))||cur===`t-${g}-${c.n}`;
-    return `<details ${open?'open':''}><summary><span><span class="cn">الفصل ${D(c.n)}</span>${c.t}</span><span class="cnt">${D(m+'/'+ls.length)}</span></summary><div class="ls">${ls.map(l=>`<a href="#${l.id}" class="${cur===l.id?'on':''}"><span>${l.t}</span><span class="st ${mastered(l.id)?'done':''}">${stLabel(l.id)}</span></a>`).join('')}<a href="#t-${g}-${c.n}" class="${cur===`t-${g}-${c.n}`?'on':''}"><span>اختبار الفصل</span></a></div></details>`; }).join(''); }
+    return `<details ${open?'open':''}><summary><span><span class="cn">${D(chName(c))}</span>${c.t}</span><span class="cnt">${D(m+'/'+ls.length)}</span></summary><div class="ls">${ls.map(l=>`<a href="#${l.id}" class="${cur===l.id?'on':''}"><span>${l.t}</span><span class="st ${mastered(l.id)?'done':''}">${stLabel(l.id)}</span></a>`).join('')}<a href="#t-${g}-${c.n}" class="${cur===`t-${g}-${c.n}`?'on':''}"><span>اختبار ${chKind(c)}</span></a></div></details>`; }).join(''); }
   else h+=`<div class="navsub">${SUBJ.map(S=>`<a href="#${S.p}" class="${S.k===curSubj?'on':''}">${S.n}</a>`).join('')}</div><div class="ls" style="padding-top:4px">${BASE.filter(b=>subjOf(b)===curSubj).map(([bid,bt])=>{ const rs=termsOf(bid).filter(T=>ready(T.id)), n=rs.reduce((a,T)=>a+lsOf(T.id).length,0); return `<a href="#g-${rs.length?rs[0].id:bid}"><span>${bt}</span><span class="st">${n?D(n)+' درسًا':'قريبًا'}</span></a>`; }).join('')}</div>`;
   nb.innerHTML=h;
 }
@@ -879,7 +900,8 @@ const SJI={
  math:'<svg viewBox="0 0 48 48"><path d="M8 13h12M14 7v12M28 13h12M8 35l10-10M18 35L8 25M28 31h12M34 25.5v.01M34 36.5v.01" /><circle class="f" cx="34" cy="25" r="2"/><circle class="f" cx="34" cy="37" r="2"/></svg>',
  sci:'<svg viewBox="0 0 48 48"><path d="M19 5h10M21 5v13L9 38a4 4 0 0 0 3.4 6h23.2A4 4 0 0 0 39 38L27 18V5"/><path d="M13.5 31h21"/><circle class="f" cx="21" cy="37" r="2.2"/><circle class="f" cx="28" cy="35" r="1.5"/><circle class="f" cx="25.5" cy="40" r="1.2"/></svg>',
  ar:'<svg viewBox="0 0 48 48"><text x="24" y="33" text-anchor="middle" font-size="34">ض</text></svg>',
- en:'<svg viewBox="0 0 48 48"><text x="24" y="34" text-anchor="middle" font-size="29" direction="ltr" style="letter-spacing:-1px">Aa</text></svg>'};
+ en:'<svg viewBox="0 0 48 48"><text x="24" y="34" text-anchor="middle" font-size="29" direction="ltr" style="letter-spacing:-1px">Aa</text></svg>',
+ so:'<svg viewBox="0 0 48 48"><circle cx="24" cy="20" r="14"/><ellipse cx="24" cy="20" rx="6" ry="14"/><path d="M10 20h28M24 34v8M15 43h18"/></svg>'};
 const SJX={
  math:{l:'#6a62b4',d:'#aca5e6',tag:'الأرقام تصير منطقية',h:'الأرقام تصير <em>منطقية</em>.',
   lead:'من العدّ في الأول الابتدائي إلى الثالث الثانوي: كل قاعدة تُشرح بالرسم، وكل مثال يُحلّ أمامك خطوة بخطوة، وتمارين بأرقام جديدة في كل مرة.',
@@ -904,7 +926,8 @@ const SJX={
   fh:'تعلّم الإنجليزي بلغتك',
   feat:[['voice','المس الكلمة لتسمعها','كل كلمة إنجليزية في الدرس تُنطق بلمسة واحدة، بصوت إنجليزي من الجهاز نفسه.'],['idea','القاعدة بالعربي','قواعد كل وحدة مشروحة بالعربي بكلمات بسيطة، مع أمثلة إنجليزية قصيرة وواضحة.'],['inf','مفردات وتدريب','مفردات كل وحدة وتمارين متجددة بتصحيح فوري، واختبار في نهاية كل وحدة.']],
   mock:{top:'Unit 1 · Grammar',q:'اختيار الكلمة المناسبة:',eq:()=>'<span dir="ltr" lang="en">She <span class="hi">___</span> to school every day.</span>',sm:1,en:1,o:()=>['go','goes','going','gone'],ok:1,side:'المس لتسمع النطق',
-   svg:()=>`<svg viewBox="0 0 140 46"><path d="M10 18h8l10-8v26l-10-8h-8z" fill="var(--accent)"/><path class="w1" d="M34 16q5 7 0 14" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round"/><path class="w2" d="M40 11q9 12 0 24" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round"/><text x="96" y="29" text-anchor="middle" font-size="17" font-weight="700" fill="var(--text)" direction="ltr">school</text></svg>`}}};
+   svg:()=>`<svg viewBox="0 0 140 46"><path d="M10 18h8l10-8v26l-10-8h-8z" fill="var(--accent)"/><path class="w1" d="M34 16q5 7 0 14" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round"/><path class="w2" d="M40 11q9 12 0 24" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round"/><text x="96" y="29" text-anchor="middle" font-size="17" font-weight="700" fill="var(--text)" direction="ltr">school</text></svg>`}},
+ so:{l:'#a8505f',d:'#e59aa6',tag:'التاريخ والجغرافيا والوطن',h:'التاريخ والجغرافيا <em>في حكاية</em>.'}};
 const sxStyle=k=>`--sc-l:${SJX[k].l};--sc-d:${SJX[k].d}`;
 function subjStat(k){ const rows=BASE.filter(B=>subjOf(B)===k&&STAGES.indexOf(B[2])<3), gs=GRADES.filter(G=>G.sj===k&&!G.id.startsWith('k')&&ready(G.id)), rg=rows.filter(B=>termsOf(B[0]).some(T=>ready(T.id)));
   return {n:gs.reduce((a,G)=>a+lsOf(G.id).length,0), ch:gs.reduce((a,G)=>a+chsOf(G.id).length,0), rg}; }
@@ -951,7 +974,7 @@ function home(){
     ${trkRow()}
    </section>
    <section class="lp-top lp-sub rv">
-    <p class="lead">أربع مواد على مناهج وزارة التعليم، بشرح مبسّط وأمثلة متحركة وتمارين بتصحيح فوري، لكل طالب وطالبة.</p>
+    <p class="lead">خمس مواد على مناهج وزارة التعليم، بشرح مبسّط وأمثلة متحركة وتمارين بتصحيح فوري، لكل طالب وطالبة.</p>
     <p class="lp-trust">بلا تسجيل، وبلا إعلانات، ويعمل على الجوال.</p>
    </section>
 
@@ -977,7 +1000,7 @@ function home(){
 
    <section>
     <div class="lp-head rv"><span class="eyebrow">طريقة المذاكرة</span><h3>ثلاث خطوات فقط</h3></div>
-    <div class="lp-steps"><div class="rv"><b>اختيار المادة والصف</b><p>الرياضيات أو العلوم أو لغتي أو الإنجليزي، ثم الصف والفصل الدراسي.</p></div><div class="rv d1"><b>فهم الدرس</b><p>الفكرة بكلمات قليلة، ثم شرح متحرك بأمثلة جديدة عند الحاجة.</p></div><div class="rv d2"><b>التدرّب حتى الإتقان</b><p>تمارين بتصحيح فوري، ثم اختبار ذاتي في نهاية الفصل.</p></div></div>
+    <div class="lp-steps"><div class="rv"><b>اختيار المادة والصف</b><p>الرياضيات أو العلوم أو لغتي أو الإنجليزي أو الدراسات الاجتماعية، ثم الصف والفصل الدراسي.</p></div><div class="rv d1"><b>فهم الدرس</b><p>الفكرة بكلمات قليلة، ثم شرح متحرك بأمثلة جديدة عند الحاجة.</p></div><div class="rv d2"><b>التدرّب حتى الإتقان</b><p>تمارين بتصحيح فوري، ثم اختبار ذاتي في نهاية الفصل.</p></div></div>
    </section>
 
    <section class="panel story rv" id="story"><div class="sec">
@@ -1036,13 +1059,13 @@ function gradeView(g){
   main.innerHTML=`<div class="stack">
    <section class="hero"><span class="eyebrow"><a href="#${(SUBJ.find(S=>S.k===G.sj)||SUBJ[0]).p}" style="color:inherit">${subjName(G.sj)}</a> · ${G.st} · ${G.book} · ${G.tn}</span><h2>${G.t}</h2>${tabs(G)}
     <div class="row"><div class="meter"><span>تقدّمك</span><span class="bar2"><b style="width:${Math.round(m/ls.length*100)}%"></b></span><span>${D(m)} من ${D(ls.length)} درسًا متقنًا</span></div></div>${G.extra?G.extra(G):''}</section>
-   <section class="chs">${chsOf(g).map(c=>{ const cl=lsOf(g,c.n); return `<article class="ch"><span class="eyebrow">الفصل ${D(c.n)} · ${c.s}</span><h3>${c.t}</h3><ul>${cl.map(l=>`<li><a href="#${l.id}"><span>${l.t}</span><span class="${mastered(l.id)?'done':'note'}">${stLabel(l.id)}</span></a></li>`).join('')}</ul><div class="row"><a class="btn primary" href="#${cl[0].id}">لنبدأ الفصل</a><a class="btn" href="#t-${g}-${c.n}">اختبار الفصل</a></div></article>`; }).join('')}</section>
+   <section class="chs">${chsOf(g).map(c=>{ const cl=lsOf(g,c.n); return `<article class="ch"><span class="eyebrow">${D(chName(c))}${chName(c)===c.s?'':' · '+c.s}</span><h3>${c.t}</h3><ul>${cl.map(l=>`<li><a href="#${l.id}"><span>${l.t}</span><span class="${mastered(l.id)?'done':'note'}">${stLabel(l.id)}</span></a></li>`).join('')}</ul><div class="row"><a class="btn primary" href="#${cl[0].id}">لنبدأ ${chKind(c)}</a><a class="btn" href="#t-${g}-${c.n}">اختبار ${chKind(c)}</a></div></article>`; }).join('')}</section>
   </div>`;
 }
 function lesson(l){
   const gl=lsOf(l.g), idx=gl.indexOf(l), prev=gl[idx-1], next=gl[idx+1], c=chOf(l), G=gradeOf(l.g);
   main.innerHTML=`<div class="stack">
-   <section class="panel"><div class="sec"><span class="eyebrow">${G.sj&&G.sj!=='math'?subjName(G.sj)+' · ':''}${G.t} · الفصل ${D(c.n)}: ${c.t} · الدرس ${D(l.k)}</span><h2 class="lt">${l.t}</h2>
+   <section class="panel"><div class="sec"><span class="eyebrow">${G.sj&&G.sj!=='math'?subjName(G.sj)+' · ':''}${G.t} · ${D(chName(c))}: ${c.t} · الدرس ${D(l.k)}</span><h2 class="lt">${l.t}</h2>
     <div class="idea">${(()=>{ const terms=keyTerms(l.t), used=new Set(); return l.idea.map((t,k)=>`<p style="--k:${k}">${D(kw(t,terms,used))}</p>`).join(''); })()}</div><div class="rule">${D(ruleHTML(l.rule))}</div></div>
    ${vizOf(l)?'<div class="sec"><h3>الفكرة بالرسم</h3><div id="vz"></div></div>':''}
    <div class="sec"><h3>الشرح المتحرك</h3><div id="pl"></div><div class="row"><button type="button" id="samevid">↻ إعادة المثال نفسه</button><button type="button" id="newvid">مثال جديد</button></div></div></section>
@@ -1087,7 +1110,7 @@ function practice(l,box,pl){
 function test(g,chn){
   const c=CH.find(x=>x.g===g&&x.n===chn), ls=lsOf(g,chn); const qs=qSet(ls,10), N=qs.length;
   let i=0, score=0; const wrong=new Set();
-  main.innerHTML=`<div class="stack"><section class="panel"><div class="sec" id="tb"><span class="eyebrow">${gradeOf(g).t} · الفصل ${D(c.n)}: ${c.t}</span><h2 class="lt">اختبار الفصل</h2><div class="meter" id="tm"></div><div style="height:16px"></div><div class="qa"></div><div class="row"><button type="button" class="primary" id="tn" hidden>التالي</button></div></div></section></div>`;
+  main.innerHTML=`<div class="stack"><section class="panel"><div class="sec" id="tb"><span class="eyebrow">${gradeOf(g).t} · ${D(chName(c))}: ${c.t}</span><h2 class="lt">اختبار ${chKind(c)}</h2><div class="meter" id="tm"></div><div style="height:16px"></div><div class="qa"></div><div class="row"><button type="button" class="primary" id="tn" hidden>التالي</button></div></div></section></div>`;
   const box=document.getElementById('tb');
   const show=()=>{ box.querySelector('#tm').innerHTML=D(`السؤال ${i+1} من ${N} · الدرجة ${score}`)+`<span class="bar2"><b style="width:${i*100/N}%"></b></span>`; box.querySelector('#tn').hidden=true;
     renderQ(box,qs[i].q,ok=>{ if(ok) score++; else wrong.add(qs[i].l); box.querySelector('.fbx').innerHTML=ok?`<div class="fb ok"><h4>صحيح</h4></div>`:`<div class="fb no"><h4>الحل:</h4><ol>${qs[i].q.why.filter(Boolean).map(w=>`<li>${D(autoMath(w))}</li>`).join('')}</ol></div>`; box.querySelector('#tn').hidden=false; box.querySelector('#tn').textContent=i<N-1?'التالي':'عرض النتيجة'; }); };
@@ -1101,7 +1124,7 @@ function welcome(force){
   let seen=false; try{ seen=localStorage.getItem('g8-welcome')==='1'; }catch(e){}
   if(seen&&!force) return;
   const d=document.getElementById('welcome');
-  d.innerHTML=`<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="wt"><span class="mark big">س</span><h2 id="wt">أهلًا وسهلًا في سهالات</h2><p>هنا مذاكرة دروس الرياضيات والعلوم خطوة بخطوة: فكرة مبسّطة، وشرح متحرك، وتمارين بتصحيح فوري، واختبار لكل فصل. كل هذا مجاني ومتاح للجميع.</p><div class="waqfbox">${WAQF}</div><p class="note">استفيدوا منه، وانشروه لمن ينتفع به.</p><button type="button" class="primary" id="wgo">لنبدأ المذاكرة</button></div>`;
+  d.innerHTML=`<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="wt"><span class="mark big">س</span><h2 id="wt">أهلًا وسهلًا في سهالات</h2><p>هنا مذاكرة الدروس خطوة بخطوة: فكرة مبسّطة، وشرح متحرك، وتمارين بتصحيح فوري، واختبار لكل فصل. كل هذا مجاني ومتاح للجميع.</p><div class="waqfbox">${WAQF}</div><p class="note">استفيدوا منه، وانشروه لمن ينتفع به.</p><button type="button" class="primary" id="wgo">لنبدأ المذاكرة</button></div>`;
   d.hidden=false; requestAnimationFrame(()=>d.classList.add('on'));
   const close=()=>{ d.classList.remove('on'); setTimeout(()=>{d.hidden=true},250); try{localStorage.setItem('g8-welcome','1')}catch(e){} };
   d.querySelector('#wgo').onclick=close; d.onclick=e=>{ if(e.target===d) close(); };
@@ -1116,6 +1139,7 @@ const HOME_TITLE=document.title, ENTRY_SEARCH=location.search;
 function routeId(){ const h=(location.hash||'').slice(1); if(h) return h;
   const m=/^\/s\/([^/?#]+)\/?$/.exec(location.pathname); return m?decodeURIComponent(m[1]):'home'; }
 const AR_N=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+function chKind(c){ return /^الوحدة/.test(c.s||'')?'الوحدة':'الفصل'; }
 function chName(c){ return /^الوحدة/.test(c.s||'')?c.s:'الفصل '+AR_N(c.n); }
 const plain=x=>String(x).replace(/<[^>]*>/g,'').replace(/\s+/g,' ').trim();
 function pageInfo(h){ const r=pageInfo0(h); return r&&{t:plain(r.t),d:plain(r.d)}; }
@@ -1127,6 +1151,7 @@ function pageInfo0(h){
     return {t:`اختبار ${chName(c)}: ${c.t} · ${subjName(G.sj)} · ${G.t}`, d:`اختبر فهمك في ${c.t}، ${G.t}، ${G.tn}. تصحيح فوري ودروس مقترحة للمراجعة، مجانًا في سهالات.`}; }
   if(gm){ const G=gradeOf(gm[1]); if(!G) return null;
     return {t:`${subjName(G.sj)} · ${G.t} · ${G.tn}`, d:`دروس ${subjName(G.sj)} في ${G.t}، ${G.tn}، وفق مناهج وزارة التعليم. شرح مبسّط وتمارين واختبارات، مجانًا في سهالات.`}; }
+  if(sj&&sj.k==='so') return {t:sj.n, d:`دروس ${sj.n}: ${sjMeta('so')}، وفق مناهج وزارة التعليم. شرح مبسّط وتمارين واختبارات، مجانًا.`};
   if(sj) return {t:`${sj.n} · من الابتدائي إلى الثانوي`, d:`دروس ${sj.n} لكل الصفوف من الابتدائي إلى الثانوي، وفق مناهج وزارة التعليم. شرح مبسّط وتمارين واختبارات، مجانًا.`};
   return null;
 }
